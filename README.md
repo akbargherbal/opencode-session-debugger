@@ -8,6 +8,32 @@ and produces evidence-backed findings plus concrete skill edits.
 Nothing is tied to a particular skill domain. You supply a session export and
 the skill directory; everything else has a default.
 
+## Fastest path
+
+Say your session export is `x.json`.
+
+**In OpenCode** (after installing the skill once — see below):
+
+1. `cd` to the project where you ran `./install.sh` and start OpenCode.
+2. Type:
+
+   ```
+   Use session-debugger to debug x.json
+   ```
+
+That is the whole prompt. The skill prepares the trace, reads it, drills into
+raw turns, and writes `debug-out/x.trace.md` and `debug-out/x.report.md`.
+
+**Without OpenCode** (no install needed):
+
+```sh
+./bin/debug-session x.json --analyze        # full report (needs DEEPSEEK_API_KEY)
+./bin/debug-session x.json                  # deterministic trace, no key
+```
+
+Add `--skill /path/to/your-skill` when you want the report to diagnose the
+skill (recommended), not just the session.
+
 ## Requirements
 
 - Python **3.10+** (standard library only — no `pip install`)
