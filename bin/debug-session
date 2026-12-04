@@ -35,8 +35,10 @@ Output:
 Model tiers:
   --analyze               Run the automated high-end analysis (needs a key).
   --effort low|high|max   Reasoning effort for the analysis model.
-  --model MODEL           Analysis model. Default: deepseek-v4-pro
-  --cheap-model MODEL     Summarizer model. Default: deepseek-flash
+  --model MODEL           Analysis model. Default: deepseek-v4-pro.
+                          Any opencode/* free model also works (no key).
+  --cheap-model MODEL     Summarizer model. Default: deepseek-flash.
+                          Any opencode/* free model also works (no key).
   --jobs N                Parallel summarizer calls. Default: 6
   --limit N               Summarize only the first N turns (cheap dry run).
 
@@ -124,15 +126,25 @@ for env_file in "$PKG_DIR/.env" "$PWD/.env"; do
   fi
 done
 
-if [[ "$NO_SUMMARIES" == 0 && -z "${DEEPSEEK_API_KEY:-}" ]]; then
+# OpenCode free models (opencode/*) need no key; DeepSeek models do.
+needs_key() {
+  case "$1" in
+    opencode/*) return 1 ;;
+    *)          return 0 ;;
+  esac
+}
+
+if [[ "$NO_SUMMARIES" == 0 && -z "${DEEPSEEK_API_KEY:-}" ]] && needs_key "$CHEAP_MODEL"; then
   echo "note: DEEPSEEK_API_KEY is not set; writing a deterministic trace only." >&2
-  echo "      Add it to $PKG_DIR/.env or export it to enable summaries and analysis." >&2
+  echo "      Add it to $PKG_DIR/.env, export it, or pass --cheap-model opencode/flint-40b-free" >&2
+  echo "      to use a free OpenCode model instead." >&2
   NO_SUMMARIES=1
 fi
 
-if [[ "$ANALYZE" == 1 && -z "${DEEPSEEK_API_KEY:-}" ]]; then
-  echo "error: --analyze needs DEEPSEEK_API_KEY." >&2
-  echo "       Put DEEPSEEK_API_KEY=... in $PKG_DIR/.env, or export it." >&2
+if [[ "$ANALYZE" == 1 && -z "${DEEPSEEK_API_KEY:-}" ]] && needs_key "$ANALYSIS_MODEL"; then
+  echo "error: --analyze with $ANALYSIS_MODEL needs DEEPSEEK_API_KEY." >&2
+  echo "       Put DEEPSEEK_API_KEY=... in $PKG_DIR/.env, export it, or pass" >&2
+  echo "       --model opencode/flint-40b-free to use a free OpenCode model." >&2
   exit 2
 fi
 

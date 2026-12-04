@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "skill" / "scripts"
@@ -152,6 +154,37 @@ class SummaryValidationTests(unittest.TestCase):
         )
         self.assertIn("repeated_call", prompt)
         self.assertIn('"status": "ok"', prompt)
+
+
+class ClientDispatchTests(unittest.TestCase):
+    def test_opencode_models_need_no_key(self):
+        from sd.llm import OpenCodeClient, make_client
+
+        with mock.patch.dict(os.environ, {}, clear=True):
+            client = make_client("opencode/flint-40b-free")
+        self.assertIsInstance(client, OpenCodeClient)
+
+    def test_deepseek_models_need_key(self):
+        from sd.llm import LLMError, make_client
+
+        with mock.patch.dict(os.environ, {}, clear=True):
+            with self.assertRaises(LLMError):
+                make_client("deepseek-flash")
+
+    def test_parse_opencode_stream(self):
+        from sd.llm import _parse_opencode_stream
+
+        stream = (
+            '{"type":"step_start","part":{"type":"step-start"}}\n'
+            '{"type":"text","part":{"type":"text","text":"{\\"ok\\": true}"}}\n'
+            '{"type":"step_finish","part":{"reason":"stop",'
+            '"tokens":{"input":10,"output":2,"reasoning":0,'
+            '"cache":{"read":0,"write":0}}}}'
+        )
+        result = _parse_opencode_stream(stream, "opencode/x", 0.0)
+        self.assertEqual(result.text, '{"ok": true}')
+        self.assertEqual(result.usage["prompt_tokens"], 10)
+        self.assertEqual(result.usage["completion_tokens"], 2)
 
 
 class RecallValidationTests(unittest.TestCase):

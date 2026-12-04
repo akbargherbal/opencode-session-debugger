@@ -95,6 +95,45 @@ extra skill paths to it if you want them.
 `.env` is loaded from the package directory and the current directory (current
 directory wins). Exporting the variables also works.
 
+## Free OpenCode models
+
+You do not need a DeepSeek key. Any `opencode/*` model works with no API key:
+
+```
+opencode/hy4-flash-free
+opencode/flint-40b-free
+opencode/deepseek-v4.1-flash-free
+opencode/nemotron-3.5-super-vl-free
+opencode/nemotron-3.5-lightning-free
+opencode/big-pickle
+opencode/mimo-v2.6-flash-free
+opencode/iceman-free
+```
+
+| tier | how to use a free model |
+|---|---|
+| high-end (agent) | just run inside OpenCode — the agent uses whatever model is selected. No flag. |
+| summaries | `--cheap-model opencode/flint-40b-free` |
+| automated analysis | `--model opencode/flint-40b-free` |
+
+```sh
+# fully free, no DEEPSEEK_API_KEY:
+./bin/debug-session x.json \
+  --skill my-skill \
+  --cheap-model opencode/deepseek-v4.1-flash-free \
+  --model opencode/flint-40b-free \
+  --analyze
+```
+
+Caveats:
+
+- Free models go through `opencode run`, which adds ~6k input tokens per call.
+  Free is free, so this only costs wall-clock time; a 17-turn session takes a
+  minute or two.
+- Summary quality tracks the model. `flint-40b-free` produced weaker, more
+  generic summaries than `deepseek-flash` in testing; prefer
+  `deepseek-v4.1-flash-free` for the cheap tier when available.
+
 ## Use inside OpenCode
 
 After `./install.sh`, open the project in OpenCode and ask:

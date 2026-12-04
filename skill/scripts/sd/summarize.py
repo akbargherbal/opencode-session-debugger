@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .core import clip_text, sha256_text, write_json
-from .llm import DeepSeekClient, LLMError, parse_json_object
+from .llm import LLMError, make_client, parse_json_object
 
 PROMPT_VERSION = "2026-12-04.2"
 
@@ -273,7 +273,7 @@ def summarize_facts(
     if use_cache:
         cache_dir.mkdir(parents=True, exist_ok=True)
 
-    client = DeepSeekClient()
+    client = make_client(model)
     turns = list(facts["turns"])
     if only:
         wanted = set(only)

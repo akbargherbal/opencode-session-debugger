@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from .core import facts_jsonl, render_trace, write_json
-from .llm import DeepSeekClient, LLMError, parse_json_object
+from .llm import LLMError, make_client, parse_json_object
 
 ANALYSIS_VERSION = "2026-12-04.1"
 DEFAULT_STRONG_MODEL = "deepseek-v4-pro"
@@ -383,7 +383,7 @@ def analyze_facts(
     effort: str | None = None,
 ) -> dict[str, Any]:
     progress = progress or (lambda message: print(message, file=sys.stderr))
-    client = DeepSeekClient()
+    client = make_client(model)
     skill_spec = load_skill_spec(skill_path)
     passes = []
     usage_rows = []

@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -146,6 +147,114 @@ class DeepSeekClient:
                 raise LLMError(f"request to {url} failed: {error}") from error
 
         raise LLMError(f"request to {url} failed after retries: {last_error}")
+
+
+class OpenCodeClient:
+    """Route chat requests through the local ``opencode run`` CLI.
+
+    This lets the pipeline use any model OpenCode can reach — including the
+    free ``opencode/*`` models — with no API key. It costs OpenCode's per-call
+    overhead (~5-6k input tokens), which is irrelevant for free models.
+    """
+
+    def __init__(self, model: str, timeout: int = 900) -> None:
+        self.model = model
+        self.timeout = timeout
+
+    def chat(
+        self,
+        model: str,
+        system: str,
+        user: str,
+        *,
+        max_tokens: int = 900,
+        temperature: float = 0.0,
+        json_mode: bool = True,
+        disable_thinking: bool = False,
+        reasoning_effort: str | None = None,
+    ) -> LLMResult:
+        del max_tokens, temperature, json_mode, disable_thinking, reasoning_effort
+        prompt = f"{system}\n\n{user}".strip()
+        command = [
+            "opencode", "run",
+            "--model", self.model,
+            "--format", "json",
+            "--auto",
+            "--archived",
+            prompt,
+        ]
+        start = time.time()
+        try:
+            proc = subprocess.run(
+                command,
+                capture_output=True,
+                text=True,
+                timeout=self.timeout,
+            )
+        except subprocess.TimeoutExpired as error:
+            raise LLMError(f"opencode run timed out after {self.timeout}s") from error
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout or "")[:800]
+            raise LLMError(f"opencode run failed ({proc.returncode}): {detail}")
+        return _parse_opencode_stream(proc.stdout, self.model, start)
+
+
+def _parse_opencode_stream(stdout: str, model: str, start: float) -> LLMResult:
+    """Parse ``opencode run --format json`` (newline-delimited events).
+
+    The assistant text lives in ``{"type":"text", ..., "part":{"text":...}}``
+    events; the final ``step_finish`` event carries token usage.
+    """
+    text_parts: list[str] = []
+    usage: dict[str, Any] = {}
+    finish_reason: str | None = None
+    raw: list[dict[str, Any]] = []
+    for line in stdout.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        raw.append(event)
+        event_type = event.get("type")
+        if event_type == "text":
+            part = event.get("part") or {}
+            if part.get("type") == "text" and part.get("text"):
+                text_parts.append(part["text"])
+        elif event_type == "step_finish":
+            part = event.get("part") or {}
+            finish_reason = part.get("reason") or finish_reason
+            tokens = part.get("tokens") or {}
+            cache = tokens.get("cache") or {}
+            usage = {
+                "prompt_tokens": int(tokens.get("input") or 0),
+                "completion_tokens": int(tokens.get("output") or 0),
+                "reasoning_tokens": int(tokens.get("reasoning") or 0),
+                "cache_read": int(cache.get("read") or 0),
+                "cache_write": int(cache.get("write") or 0),
+            }
+    return LLMResult(
+        text="".join(text_parts).strip(),
+        model=model,
+        usage=usage,
+        finish_reason=finish_reason,
+        elapsed_ms=int((time.time() - start) * 1000),
+        raw={"events": raw},
+    )
+
+
+def make_client(model: str) -> Any:
+    """Return the right client for a model id.
+
+    ``opencode/*`` ids route through the local OpenCode CLI (no key). Anything
+    else is assumed to be a DeepSeek chat-completions model and requires
+    ``DEEPSEEK_API_KEY``.
+    """
+    if model.startswith("opencode/"):
+        return OpenCodeClient(model)
+    return DeepSeekClient()
 
 
 def parse_json_object(text: str) -> dict[str, Any]:
