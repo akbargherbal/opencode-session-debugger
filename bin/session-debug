@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Session Debugger — full CLI.
+#
+# Thin wrapper around the skill's CLI so it can be used without remembering the
+# skill path. Run `session-debug --help` for all subcommands.
+set -euo pipefail
+
+PKG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PYTHON="${PYTHON:-python3}"
+
+exec "$PYTHON" "$PKG_DIR/skill/scripts/session_debug.py" "$@"

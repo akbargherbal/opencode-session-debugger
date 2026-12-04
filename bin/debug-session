@@ -1,0 +1,179 @@
+#!/usr/bin/env bash
+# Session Debugger — one command to go from a session export to a trace and,
+# optionally, a full analysis report.
+#
+#   debug-session <session.json> [--skill <skill-dir>] [--analyze]
+#
+# Only two things matter: the session and the skill. Everything else has a
+# default. Put DEEPSEEK_API_KEY in the environment or in .env next to this
+# package (or in the current directory) to enable summaries and analysis.
+set -euo pipefail
+
+PKG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CLI="$PKG_DIR/skill/scripts/session_debug.py"
+PYTHON="${PYTHON:-python3}"
+
+if ! command -v "$PYTHON" >/dev/null 2>&1; then
+  echo "error: $PYTHON not found. Install Python 3.10+ or set PYTHON=..." >&2
+  exit 2
+fi
+
+usage() {
+  cat <<'EOF'
+Usage: debug-session <session.json> [options]
+
+Inputs (the only required configuration):
+  <session.json>          Session export to debug (native or flat JSON).
+  --skill DIR|FILE        Target skill directory (containing SKILL.md) or a
+                          single spec file. Strongly recommended: it lets the
+                          analysis diagnose the skill, not just the session.
+
+Output:
+  --out DIR               Output directory. Default: ./debug-out
+  --name NAME             Output basename. Default: the session filename.
+
+Model tiers:
+  --analyze               Run the automated high-end analysis (needs a key).
+  --effort low|high|max   Reasoning effort for the analysis model.
+  --model MODEL           Analysis model. Default: deepseek-v4-pro
+  --cheap-model MODEL     Summarizer model. Default: deepseek-flash
+  --jobs N                Parallel summarizer calls. Default: 6
+  --limit N               Summarize only the first N turns (cheap dry run).
+
+Other:
+  --no-summaries          Deterministic trace only; no LLM calls.
+  --allow-degraded        Summarize a truncated export (low confidence).
+  --no-drill              Disable the single capped drill-down pass.
+  --expected FILE         After --analyze, score recall against known faults.
+  -h, --help              Show this help.
+
+Examples:
+  ./bin/debug-session session.json --skill ../my-skill
+  ./bin/debug-session session.json --skill ../my-skill --analyze
+
+Environment:
+  DEEPSEEK_API_KEY        Required for summaries and --analyze.
+  DEEPSEEK_BASE_URL       Optional; defaults to https://api.deepseek.com
+  SESSION_DEBUGGER_CACHE  Optional summary cache directory.
+EOF
+}
+
+SESSION=""
+SKILL_SPEC=""
+OUT_DIR="./debug-out"
+NAME=""
+ANALYZE=0
+NO_SUMMARIES=0
+DRILL=1
+EFFORT=""
+ANALYSIS_MODEL="deepseek-v4-pro"
+CHEAP_MODEL="deepseek-flash"
+JOBS=""
+LIMIT=""
+MAX_TOKENS="12000"
+EXPECTED=""
+ALLOW_DEGRADED=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --skill)           SKILL_SPEC="${2:?--skill needs a path}"; shift 2 ;;
+    --out)             OUT_DIR="${2:?--out needs a path}"; shift 2 ;;
+    --name)            NAME="${2:?--name needs a value}"; shift 2 ;;
+    --analyze)         ANALYZE=1; shift ;;
+    --no-summaries)    NO_SUMMARIES=1; shift ;;
+    --allow-degraded)  ALLOW_DEGRADED=1; shift ;;
+    --no-drill)        DRILL=0; shift ;;
+    --effort)          EFFORT="${2:?--effort needs low|high|max}"; shift 2 ;;
+    --model)           ANALYSIS_MODEL="${2:?--model needs a value}"; shift 2 ;;
+    --cheap-model)     CHEAP_MODEL="${2:?--cheap-model needs a value}"; shift 2 ;;
+    --jobs)            JOBS="${2:?--jobs needs a number}"; shift 2 ;;
+    --limit)           LIMIT="${2:?--limit needs a number}"; shift 2 ;;
+    --max-tokens)      MAX_TOKENS="${2:?--max-tokens needs a number}"; shift 2 ;;
+    --expected)        EXPECTED="${2:?--expected needs a path}"; shift 2 ;;
+    -h|--help)         usage; exit 0 ;;
+    --)                shift; break ;;
+    -*)                echo "unknown option: $1" >&2; echo >&2; usage >&2; exit 2 ;;
+    *)
+      if [[ -n "$SESSION" ]]; then
+        echo "unexpected argument: $1" >&2; exit 2
+      fi
+      SESSION="$1"; shift ;;
+  esac
+done
+
+if [[ -z "$SESSION" ]]; then
+  usage >&2
+  exit 2
+fi
+if [[ ! -f "$SESSION" ]]; then
+  echo "no such session: $SESSION" >&2
+  exit 2
+fi
+if [[ -n "$SKILL_SPEC" && ! -e "$SKILL_SPEC" ]]; then
+  echo "no such skill path: $SKILL_SPEC" >&2
+  exit 2
+fi
+
+# Load .env files, most specific last.
+for env_file in "$PKG_DIR/.env" "$PWD/.env"; do
+  if [[ -f "$env_file" ]]; then
+    set -a
+    # shellcheck disable=SC1090
+    . "$env_file"
+    set +a
+  fi
+done
+
+if [[ "$NO_SUMMARIES" == 0 && -z "${DEEPSEEK_API_KEY:-}" ]]; then
+  echo "note: DEEPSEEK_API_KEY is not set; writing a deterministic trace only." >&2
+  echo "      Add it to $PKG_DIR/.env or export it to enable summaries and analysis." >&2
+  NO_SUMMARIES=1
+fi
+
+if [[ "$ANALYZE" == 1 && -z "${DEEPSEEK_API_KEY:-}" ]]; then
+  echo "error: --analyze needs DEEPSEEK_API_KEY." >&2
+  echo "       Put DEEPSEEK_API_KEY=... in $PKG_DIR/.env, or export it." >&2
+  exit 2
+fi
+
+if [[ -z "$NAME" ]]; then
+  NAME="$(basename "$SESSION")"
+  NAME="${NAME%.json}"
+fi
+
+mkdir -p "$OUT_DIR"
+
+PREPARE=("$PYTHON" "$CLI" prepare "$SESSION" --out-dir "$OUT_DIR" --name "$NAME" --model "$CHEAP_MODEL")
+if [[ -n "$JOBS" ]]; then PREPARE+=(--jobs "$JOBS"); fi
+if [[ -n "$LIMIT" ]]; then PREPARE+=(--limit "$LIMIT"); fi
+if [[ -n "$SKILL_SPEC" ]]; then
+  PREPARE+=(--skill-name "$(basename "${SKILL_SPEC%/}")")
+fi
+if [[ "$NO_SUMMARIES" == 1 ]]; then PREPARE+=(--no-summaries); fi
+if [[ "$ALLOW_DEGRADED" == 1 ]]; then PREPARE+=(--allow-degraded); fi
+
+"${PREPARE[@]}"
+
+if [[ "$ANALYZE" == 1 ]]; then
+  ANALYZE_ARGS=("$PYTHON" "$CLI" analyze "$OUT_DIR/$NAME.facts.json")
+  if [[ -f "$OUT_DIR/$NAME.summaries.json" ]]; then
+    ANALYZE_ARGS+=("$OUT_DIR/$NAME.summaries.json")
+  fi
+  ANALYZE_ARGS+=(-o "$OUT_DIR/$NAME.analysis.json" --model "$ANALYSIS_MODEL" --max-tokens "$MAX_TOKENS")
+  if [[ -n "$SKILL_SPEC" ]]; then ANALYZE_ARGS+=(--skill-md "$SKILL_SPEC"); fi
+  if [[ "$DRILL" == 1 ]]; then ANALYZE_ARGS+=(--drill); fi
+  if [[ -n "$EFFORT" ]]; then ANALYZE_ARGS+=(--effort "$EFFORT"); fi
+
+  "${ANALYZE_ARGS[@]}"
+
+  if [[ -n "$EXPECTED" ]]; then
+    "$PYTHON" "$CLI" validate "$OUT_DIR/$NAME.analysis.json" "$EXPECTED"
+  fi
+
+  echo
+  echo "report: $OUT_DIR/$NAME.analysis.md"
+else
+  echo
+  echo "trace:  $OUT_DIR/$NAME.trace.md"
+  echo "next:   $0 \"$SESSION\"${SKILL_SPEC:+ --skill \"$SKILL_SPEC\"} --analyze"
+fi

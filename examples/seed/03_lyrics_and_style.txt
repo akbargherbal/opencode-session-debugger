@@ -1,0 +1,10 @@
+Style:
+classical arabic maqam, 6/8, moderate tempo, ney and oud, clean mix.
+Key: D minor (D hijaz).
+Sections: A (8 bars), B (8 bars), C (8 bars).
+Melody: stepwise, one syllable per note, no melisma except the final cadence.
+Lyrics:
+A: ya habibi ya nour el ain
+B: inta el sabab fi hobbak
+C: wallahi ma ansak
+Final cadence: repeat the last line twice, slower.

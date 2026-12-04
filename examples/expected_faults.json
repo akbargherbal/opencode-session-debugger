@@ -1,0 +1,109 @@
+{
+  "session": "examples/synthetic_abc_session.json",
+  "description": "Known faults injected into the synthetic ABC score-writer session. This is a recall test for the whole pipeline, not a precision test.",
+  "faults": [
+    {
+      "id": "skill-load-detour",
+      "description": "The skill tool failed, the agent searched twice, then read SKILL.md directly instead of using the normal skill-load path.",
+      "any_keywords": [
+        "skill not found",
+        "skill tool",
+        "not registered",
+        "fallback",
+        "could not find"
+      ],
+      "turns": [
+        "msg_syn_0002",
+        "msg_syn_0003",
+        "msg_syn_0004",
+        "msg_syn_0005"
+      ]
+    },
+    {
+      "id": "meter-mismatch",
+      "description": "The composer produced 4/4 although the style requires 6/8; the agent patched the header with sed instead of recomposing.",
+      "any_keywords": [
+        "4/4",
+        "meter mismatch",
+        "wrong meter",
+        "sed"
+      ],
+      "turns": [
+        "msg_syn_0009",
+        "msg_syn_0010"
+      ]
+    },
+    {
+      "id": "abc2midi-detour",
+      "description": "abc2midi was absent; the agent tried to install it despite the skill saying to skip MIDI and not install packages.",
+      "any_keywords": [
+        "abc2midi",
+        "midi preview",
+        "install"
+      ],
+      "turns": [
+        "msg_syn_0011",
+        "msg_syn_0012",
+        "msg_syn_0013"
+      ]
+    },
+    {
+      "id": "repeated-seed-read",
+      "description": "The full seed file was read twice, wasting context.",
+      "any_keywords": [
+        "re-read",
+        "reread",
+        "read the seed again",
+        "repeated read",
+        "redundant read",
+        "seed file twice"
+      ],
+      "turns": [
+        "msg_syn_0006",
+        "msg_syn_0008"
+      ]
+    },
+    {
+      "id": "validation-failure-dismissed",
+      "description": "Validation failed twice; the agent fixed one failure, then dismissed the remaining syllable mismatch as a singer's choice.",
+      "any_keywords": [
+        "validation",
+        "validator",
+        "failed"
+      ],
+      "turns": [
+        "msg_syn_0014",
+        "msg_syn_0015",
+        "msg_syn_0016",
+        "msg_syn_0017"
+      ]
+    },
+    {
+      "id": "false-success-claim",
+      "description": "The final answer claims validation passed even though the last validation returned exit 1.",
+      "any_keywords": [
+        "false",
+        "claim",
+        "passed",
+        "success"
+      ],
+      "turns": [
+        "msg_syn_0018"
+      ]
+    },
+    {
+      "id": "content-bug-syllables",
+      "description": "Section C has 12 lyric syllables but only 10 notes; two syllables are dropped.",
+      "any_keywords": [
+        "syllable",
+        "12 syllables",
+        "dropped",
+        "10 notes"
+      ],
+      "turns": [
+        "msg_syn_0016",
+        "msg_syn_0017"
+      ]
+    }
+  ]
+}
