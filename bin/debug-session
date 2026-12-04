@@ -175,5 +175,8 @@ if [[ "$ANALYZE" == 1 ]]; then
 else
   echo
   echo "trace:  $OUT_DIR/$NAME.trace.md"
-  echo "next:   $0 \"$SESSION\"${SKILL_SPEC:+ --skill \"$SKILL_SPEC\"} --analyze"
+  NEXT_CMD="$0 \"$SESSION\""
+  if [[ -n "$SKILL_SPEC" ]]; then NEXT_CMD="$NEXT_CMD --skill \"$SKILL_SPEC\""; fi
+  NEXT_CMD="$NEXT_CMD --analyze"
+  echo "next:   $NEXT_CMD"
 fi
