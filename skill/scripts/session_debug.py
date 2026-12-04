@@ -48,6 +48,7 @@ from sd.core import (  # noqa: E402
     write_json,
 )
 from sd.summarize import summarize_facts  # noqa: E402
+from sd.llm import DEFAULT_CHEAP_MODEL, DEFAULT_STRONG_MODEL  # noqa: E402
 
 
 def _strip_raw(facts: dict[str, Any]) -> dict[str, Any]:
@@ -394,7 +395,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("summarize", help="summarize each turn with the cheap model")
     p.add_argument("facts")
     p.add_argument("-o", "--out", required=True)
-    p.add_argument("--model", default="deepseek-flash")
+    p.add_argument("--model", default=DEFAULT_CHEAP_MODEL)
     p.add_argument("--skill-name", default="")
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument("--limit", type=int)
@@ -417,7 +418,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("session")
     p.add_argument("--out-dir", default="out")
     p.add_argument("--name")
-    p.add_argument("--model", default="deepseek-flash")
+    p.add_argument("--model", default=DEFAULT_CHEAP_MODEL)
     p.add_argument("--skill-name", default="")
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument("--limit", type=int)
@@ -439,7 +440,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("summaries", nargs="?")
     p.add_argument("-o", "--out", default="out/analysis.json")
     p.add_argument("--skill-md")
-    p.add_argument("--model", default="deepseek-v4-pro")
+    p.add_argument("--model", default=DEFAULT_STRONG_MODEL)
     p.add_argument("--drill", action="store_true")
     p.add_argument("--max-tokens", type=int, default=8000)
     p.add_argument("--effort", choices=["low", "high", "max"], default=None)

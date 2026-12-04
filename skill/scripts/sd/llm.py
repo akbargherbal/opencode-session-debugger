@@ -20,8 +20,8 @@ from typing import Any
 
 
 DEFAULT_BASE_URL = "https://api.deepseek.com"
-DEFAULT_CHEAP_MODEL = "deepseek-flash"
-DEFAULT_STRONG_MODEL = "deepseek-v4-pro"
+DEFAULT_CHEAP_MODEL = "opencode/flint-40b-free"
+DEFAULT_STRONG_MODEL = "opencode/deepseek-v4.1-flash-free"
 
 
 class LLMError(RuntimeError):

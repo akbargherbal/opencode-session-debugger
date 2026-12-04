@@ -138,9 +138,10 @@ surfaces faults you already know about.
 
 ## Cost model
 
-- Summaries: one direct `deepseek-flash` call per turn, hidden reasoning
-  disabled. On the synthetic 17-turn fixture this was ~12.8k prompt and ~2.8k
-  completion tokens for the whole session, in ~4 seconds with six workers.
+- Summaries: one call per turn to the cheap model (default
+  `opencode/flint-40b-free`, free). On the synthetic 17-turn fixture the paid
+  `deepseek-flash` baseline was ~12.8k prompt and ~2.8k completion tokens in
+  ~4 seconds with six workers; the free models are slower but cost nothing.
 - Caching: summaries are keyed by a hash of the exact prompt, so reruns and
   unchanged turns are free, including across different skills and projects.
   The cache lives in `~/.cache/session-debugger/summaries` by default; override

@@ -27,8 +27,8 @@ raw turns, and writes `debug-out/x.trace.md` and `debug-out/x.report.md`.
 **Without OpenCode** (no install needed):
 
 ```sh
-./bin/debug-session x.json --analyze        # full report (needs DEEPSEEK_API_KEY)
-./bin/debug-session x.json                  # deterministic trace, no key
+./bin/debug-session x.json --analyze        # full report, free defaults, no key
+./bin/debug-session x.json                  # deterministic trace only
 ```
 
 Add `--skill /path/to/your-skill` when you want the report to diagnose the
@@ -37,8 +37,8 @@ skill (recommended), not just the session.
 ## Requirements
 
 - Python **3.10+** (standard library only — no `pip install`)
-- `DEEPSEEK_API_KEY` for the LLM steps (summaries and `--analyze`). Without it
-  the tool still produces a deterministic trace.
+- No API key needed for the defaults (free `opencode/*` models). A
+  `DEEPSEEK_API_KEY` is only required if you opt into the paid DeepSeek models.
 - Bash on Linux/macOS. On Windows, use WSL.
 
 ## 60-second start
@@ -50,8 +50,8 @@ cd session-debugger
 # 1. Install the skill for OpenCode (project or global):
 ./install.sh --project /path/to/your/project     # or: ./install.sh --global
 
-# 2. Add the key once:
-printf 'DEEPSEEK_API_KEY=%s\n' 'sk-...' > .env
+# 2. (optional) no key needed for the free defaults. Only add one for DeepSeek:
+# printf 'DEEPSEEK_API_KEY=%s\n' 'sk-...' > .env
 
 # 3. Debug a session:
 ./bin/debug-session /path/to/session.json \
@@ -85,24 +85,25 @@ extra skill paths to it if you want them.
 |---|---|---|---|
 | session | yes | — | positional argument |
 | target skill | strongly recommended | — | `--skill <dir-or-SKILL.md>` |
-| `DEEPSEEK_API_KEY` | for LLM steps | — | `.env` or environment |
+| `DEEPSEEK_API_KEY` | only for paid DeepSeek models | — | `.env` or environment |
 | `DEEPSEEK_BASE_URL` | no | `https://api.deepseek.com` | `.env` |
 | summary cache | no | `~/.cache/session-debugger/summaries` | `SESSION_DEBUGGER_CACHE` or `--cache-dir` |
-| cheap model | no | `deepseek-flash` | `--cheap-model` |
-| analysis model | no | `deepseek-v4-pro` | `--model` |
+| cheap model | no | `opencode/flint-40b-free` | `--cheap-model` |
+| analysis model | no | `opencode/deepseek-v4.1-flash-free` | `--model` |
 | reasoning effort | no | provider default | `--effort low\|high\|max` |
 
+The defaults are free OpenCode models, so the tool works with **no API key**.
 `.env` is loaded from the package directory and the current directory (current
 directory wins). Exporting the variables also works.
 
-## Free OpenCode models
+## Free OpenCode models (the defaults)
 
 You do not need a DeepSeek key. Any `opencode/*` model works with no API key:
 
 ```
 opencode/hy4-flash-free
-opencode/flint-40b-free
-opencode/deepseek-v4.1-flash-free
+opencode/flint-40b-free            <- default for the cheap/summarizer tier
+opencode/deepseek-v4.1-flash-free  <- default for the high-end/analysis tier
 opencode/nemotron-3.5-super-vl-free
 opencode/nemotron-3.5-lightning-free
 opencode/big-pickle
@@ -110,18 +111,19 @@ opencode/mimo-v2.6-flash-free
 opencode/iceman-free
 ```
 
+To go back to the paid DeepSeek models, pass `--cheap-model deepseek-flash`
+and `--model deepseek-v4-pro` (plus `DEEPSEEK_API_KEY`).
+
 | tier | how to use a free model |
 |---|---|
 | high-end (agent) | just run inside OpenCode — the agent uses whatever model is selected. No flag. |
 | summaries | `--cheap-model opencode/flint-40b-free` |
-| automated analysis | `--model opencode/flint-40b-free` |
+| automated analysis | `--model opencode/deepseek-v4.1-flash-free` |
 
 ```sh
-# fully free, no DEEPSEEK_API_KEY:
+# fully free, no DEEPSEEK_API_KEY — these are the defaults:
 ./bin/debug-session x.json \
   --skill my-skill \
-  --cheap-model opencode/deepseek-v4.1-flash-free \
-  --model opencode/flint-40b-free \
   --analyze
 ```
 
@@ -130,9 +132,10 @@ Caveats:
 - Free models go through `opencode run`, which adds ~6k input tokens per call.
   Free is free, so this only costs wall-clock time; a 17-turn session takes a
   minute or two.
-- Summary quality tracks the model. `flint-40b-free` produced weaker, more
-  generic summaries than `deepseek-flash` in testing; prefer
-  `deepseek-v4.1-flash-free` for the cheap tier when available.
+- Summary quality tracks the model. The default cheap model (`flint-40b-free`)
+  produced weaker, more generic summaries than `deepseek-flash` in testing; pass
+  `--cheap-model opencode/deepseek-v4.1-flash-free` if you want tighter
+  summaries at a bit more time.
 
 ## Use inside OpenCode
 
@@ -187,12 +190,13 @@ Useful partial runs:
 
 1. **Deterministic extraction.** No LLM. Tool results, exit codes and token
    counts are authoritative and are never inferred from prose.
-2. **Cheap per-turn summaries.** One direct call per turn to `deepseek-flash`
-   with hidden reasoning disabled. Calls run in parallel and are cached by a
+2. **Cheap per-turn summaries.** One call per turn to the cheap model (default
+   `opencode/flint-40b-free`, free). Calls run in parallel and are cached by a
    hash of the exact prompt, so reruns are free and nothing is skill-specific.
 3. **Merge.** Facts and summaries are joined by message ID.
 4. **High-end analysis.** Either the OpenCode agent reads the trace, or
-   `--analyze` calls `deepseek-v4-pro` once, with one optional capped
+   `--analyze` calls the analysis model (default
+   `opencode/deepseek-v4.1-flash-free`, free) once, with one optional capped
    drill-down pass over at most five raw turns.
 5. **Report.** Findings cite turns, separate observation from inference, and
    propose edits to specific files.

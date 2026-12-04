@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .core import clip_text, sha256_text, write_json
-from .llm import LLMError, make_client, parse_json_object
+from .llm import DEFAULT_CHEAP_MODEL, LLMError, make_client, parse_json_object
 
 PROMPT_VERSION = "2026-12-04.2"
 
@@ -249,7 +249,7 @@ def _cache_key(
 def summarize_facts(
     facts: dict[str, Any],
     *,
-    model: str = "deepseek-flash",
+    model: str = DEFAULT_CHEAP_MODEL,
     skill_name: str = "",
     cache_dir: str | os.PathLike[str] | None = None,
     jobs: int = 6,

@@ -35,10 +35,10 @@ Output:
 Model tiers:
   --analyze               Run the automated high-end analysis (needs a key).
   --effort low|high|max   Reasoning effort for the analysis model.
-  --model MODEL           Analysis model. Default: deepseek-v4-pro.
-                          Any opencode/* free model also works (no key).
-  --cheap-model MODEL     Summarizer model. Default: deepseek-flash.
-                          Any opencode/* free model also works (no key).
+  --model MODEL           Analysis model (high-complexity tasks).
+                          Default: opencode/deepseek-v4.1-flash-free (free).
+  --cheap-model MODEL     Summarizer model (non-complex tasks).
+                          Default: opencode/flint-40b-free (free).
   --jobs N                Parallel summarizer calls. Default: 6
   --limit N               Summarize only the first N turns (cheap dry run).
 
@@ -68,8 +68,8 @@ ANALYZE=0
 NO_SUMMARIES=0
 DRILL=1
 EFFORT=""
-ANALYSIS_MODEL="deepseek-v4-pro"
-CHEAP_MODEL="deepseek-flash"
+ANALYSIS_MODEL="opencode/deepseek-v4.1-flash-free"
+CHEAP_MODEL="opencode/flint-40b-free"
 JOBS=""
 LIMIT=""
 MAX_TOKENS="12000"

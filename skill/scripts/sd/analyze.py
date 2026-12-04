@@ -19,7 +19,7 @@ from .core import facts_jsonl, render_trace, write_json
 from .llm import LLMError, make_client, parse_json_object
 
 ANALYSIS_VERSION = "2026-12-04.1"
-DEFAULT_STRONG_MODEL = "deepseek-v4-pro"
+DEFAULT_STRONG_MODEL = "opencode/deepseek-v4.1-flash-free"
 MAX_TRACE_CHARS = 80_000
 MAX_SPEC_CHARS = 40_000
 MAX_DRILL_TURNS = 5
