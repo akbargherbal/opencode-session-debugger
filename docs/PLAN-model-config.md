@@ -55,8 +55,9 @@ For each tier, highest priority first:
 2. `models.cheap` / `models.strong` in `.session-debugger.json`
 3. Built-in default (`DEFAULT_CHEAP_MODEL` / `DEFAULT_STRONG_MODEL`)
 
-Specs accept a string or `{ "model": "..." }`. Unknown object keys are ignored
-today; `variant` is reserved for mapping onto reasoning effort.
+Specs accept a string or `{ "model": "..." }`. A `variant` key (or a
+`provider/model#variant` string) selects a reasoning variant advertised by the
+catalog and is preserved through routing.
 
 ## 4. Validation and suggestions
 

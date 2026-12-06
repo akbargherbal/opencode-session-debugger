@@ -19,6 +19,10 @@ All notable changes to Session Debugger are documented here.
 - **Provider exclusions.** `providers.exclude` in config (or
   `SESSION_DEBUGGER_EXCLUDE_PROVIDERS=a,b`) hides legacy providers such as
   Volcengine Ark even when a key is still present in the running server.
+- **Reasoning variants.** A model id may carry `#low|high|max` (OpenCode's
+  `provider/model#variant` syntax), or use `{"model": ..., "variant": ...}`.
+  Variants are checked against the catalog and forwarded to `opencode run`;
+  the direct DeepSeek client maps them to `reasoning_effort`.
 - **New command.** `session_debug.py models [--free] [--provider NAME]
   [--json] [--check MODEL]` lists and validates available models.
 - **Routing.** Canonical ids are `provider/model`: `opencode/*` and other

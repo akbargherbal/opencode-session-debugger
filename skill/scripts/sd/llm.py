@@ -79,6 +79,11 @@ class DeepSeekClient:
     ) -> LLMResult:
         # Canonical ids are ``provider/model``; this client speaks raw DeepSeek
         # ids, so drop a ``deepseek/`` prefix if the caller passed the catalog form.
+        if "#" in model:
+            model, _, variant = model.partition("#")
+            variant = variant.strip() or None
+            if reasoning_effort is None and variant in {"low", "high", "max"}:
+                reasoning_effort = variant
         if model.startswith("deepseek/"):
             model = model.split("/", 1)[1]
         body: dict[str, Any] = {

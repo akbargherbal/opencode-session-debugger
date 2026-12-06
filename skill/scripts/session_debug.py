@@ -187,7 +187,7 @@ def _resolve_tier(args: argparse.Namespace, tier: str, default: str) -> str:
     except ModelResolutionError as error:
         print(f"error: {error}", file=sys.stderr)
         raise SystemExit(2)
-    return model.id
+    return model.spec
 
 
 def cmd_models(args: argparse.Namespace) -> int:
@@ -211,7 +211,7 @@ def cmd_models(args: argparse.Namespace) -> int:
             print(f"error: {error}", file=sys.stderr)
             return 2
         price = "free" if model.is_free else "paid"
-        print(f"ok: {model.id} ({price}) — {model.name}")
+        print(f"ok: {model.spec} ({price}) — {model.name}")
         return 0
 
     rows = filter_models(

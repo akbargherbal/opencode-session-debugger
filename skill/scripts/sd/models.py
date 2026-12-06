@@ -19,7 +19,7 @@ import os
 import shutil
 import subprocess
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -55,10 +55,16 @@ class ModelInfo:
     status: str = ""
     enabled: bool = True
     variants: list[str] = field(default_factory=list)
+    variant: str | None = None
 
     @property
     def id(self) -> str:
         return f"{self.provider}/{self.model}"
+
+    @property
+    def spec(self) -> str:
+        """The id OpenCode accepts, including an optional ``#variant``."""
+        return f"{self.id}#{self.variant}" if self.variant else self.id
 
     @property
     def is_free(self) -> bool | None:
@@ -81,6 +87,7 @@ class ModelInfo:
             "enabled": self.enabled,
             "free": self.is_free,
             "variants": list(self.variants),
+            "variant": self.variant,
         }
 
 
@@ -314,16 +321,26 @@ def filter_models(
 
 
 def parse_spec(spec: Any, *, label: str = "model") -> str:
-    """Accept ``"provider/model"`` or ``{"model": "provider/model"}``."""
+    """Accept ``"provider/model[#variant]"`` or ``{"model": ..., "variant": ...}``."""
     if isinstance(spec, str) and spec.strip():
         return spec.strip()
     if isinstance(spec, dict):
         value = spec.get("model") or spec.get("id")
         if isinstance(value, str) and value.strip():
-            return value.strip()
+            text = value.strip()
+            variant = spec.get("variant")
+            if variant and "#" not in text:
+                text = f"{text}#{str(variant).strip()}"
+            return text
     raise ModelResolutionError(
         f"{label} must be a model id or an object with a 'model' field, got {spec!r}"
     )
+
+
+def split_variant(spec: str) -> tuple[str, str | None]:
+    """Split ``provider/model#variant`` into its catalog id and variant."""
+    base, separator, variant = spec.partition("#")
+    return base.strip(), (variant.strip() or None) if separator else None
 
 
 def _annotate(model: ModelInfo) -> str:
@@ -396,11 +413,12 @@ def resolve_model(
 ) -> ModelInfo:
     """Resolve one spec against the catalog, or raise with suggestions."""
     text = parse_spec(spec, label=label)
+    base, variant = split_variant(text)
     pool = filter_models(models, excluded=excluded)
-    model = _resolve(text, pool)
+    model = _resolve(base, pool)
     if model is None:
-        hints = suggestions(text, pool)
-        message = f"{label} {text!r} is not an available model"
+        hints = suggestions(base, pool)
+        message = f"{label} {base!r} is not an available model"
         if excluded:
             message += f" (excluded providers: {', '.join(sorted(excluded))})"
         if hints:
@@ -412,6 +430,14 @@ def resolve_model(
         raise ModelResolutionError(message)
     if not model.enabled:
         raise ModelResolutionError(f"{label} {model.id!r} is present but disabled")
+    if variant:
+        if model.variants and variant not in model.variants:
+            options = ", ".join(model.variants)
+            raise ModelResolutionError(
+                f"{label} {text!r}: unknown variant {variant!r}; "
+                f"valid variants for {model.id}: {options}"
+            )
+        model = replace(model, variant=variant)
     return model
 
 

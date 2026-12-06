@@ -45,7 +45,7 @@ def make(provider: str, model: str, cin=0.0, cout=0.0, **kwargs) -> ModelInfo:
 
 CATALOG = [
     make("opencode", "flint-40b-free"),
-    make("opencode", "deepseek-v4.1-flash-free"),
+    make("opencode", "deepseek-v4.1-flash-free", variants=["low", "high", "max"]),
     make("deepseek", "deepseek-flash", 0.15, 0.6),
     make("deepseek", "deepseek-v4-pro", 0.66, 1.98),
     make("volcengine", "ark-model", 1.0, 2.0),
@@ -63,8 +63,19 @@ class ModelInfoTests(unittest.TestCase):
         self.assertEqual(parse_spec("opencode/x"), "opencode/x")
         self.assertEqual(parse_spec({"model": "deepseek/y"}), "deepseek/y")
         self.assertEqual(parse_spec({"id": "deepseek/z"}), "deepseek/z")
+        self.assertEqual(
+            parse_spec({"model": "opencode/x", "variant": "low"}), "opencode/x#low"
+        )
+        self.assertEqual(
+            parse_spec({"model": "opencode/x#high", "variant": "low"}), "opencode/x#high"
+        )
         with self.assertRaises(ModelResolutionError):
             parse_spec({"variant": "high"})
+
+    def test_split_variant(self):
+        self.assertEqual(models.split_variant("opencode/x#low"), ("opencode/x", "low"))
+        self.assertEqual(models.split_variant("opencode/x"), ("opencode/x", None))
+        self.assertEqual(models.split_variant("opencode/x#"), ("opencode/x", None))
 
 
 class CatalogFilterTests(unittest.TestCase):
@@ -119,6 +130,22 @@ class ResolutionTests(unittest.TestCase):
         with self.assertRaises(ModelResolutionError):
             resolve_model("opencode/off", catalog)
 
+    def test_variant_is_kept_after_validation(self):
+        resolved = resolve_model("opencode/deepseek-v4.1-flash-free#low", CATALOG)
+        self.assertEqual(resolved.id, "opencode/deepseek-v4.1-flash-free")
+        self.assertEqual(resolved.spec, "opencode/deepseek-v4.1-flash-free#low")
+
+    def test_object_variant_is_kept(self):
+        resolved = resolve_model(
+            {"model": "opencode/deepseek-v4.1-flash-free", "variant": "high"}, CATALOG
+        )
+        self.assertEqual(resolved.spec, "opencode/deepseek-v4.1-flash-free#high")
+
+    def test_unknown_variant_is_rejected(self):
+        with self.assertRaises(ModelResolutionError) as caught:
+            resolve_model("opencode/deepseek-v4.1-flash-free#turbo", CATALOG)
+        self.assertIn("valid variants", str(caught.exception))
+
 
 class CacheTests(unittest.TestCase):
     def test_roundtrip(self):
@@ -162,6 +189,22 @@ class TierResolutionTests(unittest.TestCase):
                     session_debug._resolve_tier(self._args(), "strong", "opencode/flint-40b-free"),
                     "opencode/flint-40b-free",
                 )
+
+    def test_config_variant_is_preserved(self):
+        config = {
+            "models": {
+                "strong": {
+                    "model": "opencode/deepseek-v4.1-flash-free",
+                    "variant": "low",
+                }
+            }
+        }
+        with mock.patch.object(session_debug, "fetch_catalog", return_value=CATALOG):
+            with mock.patch.object(session_debug, "load_config", return_value=config):
+                resolved = session_debug._resolve_tier(
+                    self._args(), "strong", "opencode/flint-40b-free"
+                )
+        self.assertEqual(resolved, "opencode/deepseek-v4.1-flash-free#low")
 
     def test_bad_model_exits_with_suggestions(self):
         with mock.patch.object(session_debug, "fetch_catalog", return_value=CATALOG):
@@ -230,9 +273,10 @@ class RoutingTests(unittest.TestCase):
         import json
 
         with mock.patch("sd.llm.urllib.request.urlopen", fake_urlopen):
-            client.chat("deepseek/deepseek-flash", "s", "u")
+            client.chat("deepseek/deepseek-flash#low", "s", "u")
         body = json.loads(captured["body"])
         self.assertEqual(body["model"], "deepseek-flash")
+        self.assertEqual(body["reasoning_effort"], "low")
 
 
 if __name__ == "__main__":

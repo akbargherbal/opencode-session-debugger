@@ -164,10 +164,12 @@ it with `--config FILE`):
 ```
 
 Resolution order per tier: CLI flag → config → built-in default. Ids are
-`provider/model`. They are validated against OpenCode's live catalog, which
-lists the free `opencode/*` models plus every provider whose credentials are in
-the environment. A typo fails before any model call and suggests the closest
-real ids:
+`provider/model`. Append `#variant` to pick a reasoning variant that OpenCode
+advertises for the model (for example `opencode/deepseek-v4.1-flash-free#low`),
+or use the object form `{"model": "...", "variant": "low"}`. Ids are validated
+against OpenCode's live catalog, which lists the free `opencode/*` models plus
+every provider whose credentials are in the environment. A typo fails before
+any model call and suggests the closest real ids:
 
 ```sh
 $ python skill/scripts/session_debug.py models --check opencode/flint-40b-fre
