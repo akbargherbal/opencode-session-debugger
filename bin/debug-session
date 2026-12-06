@@ -33,12 +33,15 @@ Output:
   --name NAME             Output basename. Default: the session filename.
 
 Model tiers:
-  --analyze               Run the automated high-end analysis (needs a key).
+  --analyze               Run the automated high-end analysis (free default;
+                          paid models need DEEPSEEK_API_KEY).
   --effort low|high|max   Reasoning effort for the analysis model.
   --model MODEL           Analysis model (high-complexity tasks).
-                          Default: opencode/deepseek-v4.1-flash-free (free).
+                          Default: models.strong in config, then
+                          opencode/deepseek-v4.1-flash-free (free).
   --cheap-model MODEL     Summarizer model (non-complex tasks).
-                          Default: opencode/flint-40b-free (free).
+                          Default: models.cheap in config, then
+                          opencode/flint-40b-free (free).
   --jobs N                Parallel summarizer calls. Default: 6
   --limit N               Summarize only the first N turns (cheap dry run).
 
@@ -82,8 +85,8 @@ ANALYZE=0
 NO_SUMMARIES=0
 DRILL=1
 EFFORT=""
-ANALYSIS_MODEL="opencode/deepseek-v4.1-flash-free"
-CHEAP_MODEL="opencode/flint-40b-free"
+ANALYSIS_MODEL=""
+CHEAP_MODEL=""
 JOBS=""
 LIMIT=""
 MAX_TOKENS="12000"
@@ -160,22 +163,23 @@ for env_file in "$PKG_DIR/.env" "$PWD/.env"; do
   fi
 done
 
-# OpenCode free models (opencode/*) need no key; DeepSeek models do.
+# Canonical provider/model ids route through OpenCode, which owns credentials.
+# Bare ids are the legacy direct-DeepSeek path and need DEEPSEEK_API_KEY.
 needs_key() {
   case "$1" in
-    opencode/*) return 1 ;;
-    *)          return 0 ;;
+    */*) return 1 ;;
+    *)   return 0 ;;
   esac
 }
 
-if [[ "$NO_SUMMARIES" == 0 && -z "${DEEPSEEK_API_KEY:-}" ]] && needs_key "$CHEAP_MODEL"; then
+if [[ "$NO_SUMMARIES" == 0 && -n "$CHEAP_MODEL" && -z "${DEEPSEEK_API_KEY:-}" ]] && needs_key "$CHEAP_MODEL"; then
   echo "note: DEEPSEEK_API_KEY is not set; writing a deterministic trace only." >&2
   echo "      Add it to $PKG_DIR/.env, export it, or pass --cheap-model opencode/flint-40b-free" >&2
   echo "      to use a free OpenCode model instead." >&2
   NO_SUMMARIES=1
 fi
 
-if [[ "$ANALYZE" == 1 && -z "${DEEPSEEK_API_KEY:-}" ]] && needs_key "$ANALYSIS_MODEL"; then
+if [[ "$ANALYZE" == 1 && -n "$ANALYSIS_MODEL" && -z "${DEEPSEEK_API_KEY:-}" ]] && needs_key "$ANALYSIS_MODEL"; then
   echo "error: --analyze with $ANALYSIS_MODEL needs DEEPSEEK_API_KEY." >&2
   echo "       Put DEEPSEEK_API_KEY=... in $PKG_DIR/.env, export it, or pass" >&2
   echo "       --model opencode/flint-40b-free to use a free OpenCode model." >&2
@@ -189,7 +193,8 @@ fi
 
 mkdir -p "$OUT_DIR"
 
-PREPARE=("$PYTHON" "$CLI" prepare "$SESSION" --out-dir "$OUT_DIR" --name "$NAME" --model "$CHEAP_MODEL")
+PREPARE=("$PYTHON" "$CLI" prepare "$SESSION" --out-dir "$OUT_DIR" --name "$NAME")
+if [[ -n "$CHEAP_MODEL" ]]; then PREPARE+=(--model "$CHEAP_MODEL"); fi
 if [[ -n "$JOBS" ]]; then PREPARE+=(--jobs "$JOBS"); fi
 if [[ -n "$LIMIT" ]]; then PREPARE+=(--limit "$LIMIT"); fi
 if [[ -n "$SKILL_SPEC" ]]; then
@@ -214,7 +219,8 @@ if [[ "$ANALYZE" == 1 ]]; then
   if [[ -f "$OUT_DIR/$NAME.summaries.json" ]]; then
     ANALYZE_ARGS+=("$OUT_DIR/$NAME.summaries.json")
   fi
-  ANALYZE_ARGS+=(-o "$OUT_DIR/$NAME.analysis.json" --model "$ANALYSIS_MODEL" --max-tokens "$MAX_TOKENS")
+  ANALYZE_ARGS+=(-o "$OUT_DIR/$NAME.analysis.json" --max-tokens "$MAX_TOKENS")
+  if [[ -n "$ANALYSIS_MODEL" ]]; then ANALYZE_ARGS+=(--model "$ANALYSIS_MODEL"); fi
   if [[ -n "$SKILL_SPEC" ]]; then ANALYZE_ARGS+=(--skill-md "$SKILL_SPEC"); fi
   if [[ "$DRILL" == 1 ]]; then ANALYZE_ARGS+=(--drill); fi
   if [[ "$NO_REPAIR" == 1 ]]; then ANALYZE_ARGS+=(--no-repair); fi

@@ -77,6 +77,10 @@ class DeepSeekClient:
         disable_thinking: bool = False,
         reasoning_effort: str | None = None,
     ) -> LLMResult:
+        # Canonical ids are ``provider/model``; this client speaks raw DeepSeek
+        # ids, so drop a ``deepseek/`` prefix if the caller passed the catalog form.
+        if model.startswith("deepseek/"):
+            model = model.split("/", 1)[1]
         body: dict[str, Any] = {
             "model": model,
             "messages": [
@@ -248,11 +252,24 @@ def _parse_opencode_stream(stdout: str, model: str, start: float) -> LLMResult:
 def make_client(model: str) -> Any:
     """Return the right client for a model id.
 
-    ``opencode/*`` ids route through the local OpenCode CLI (no key). Anything
-    else is assumed to be a DeepSeek chat-completions model and requires
-    ``DEEPSEEK_API_KEY``.
+    Canonical ids are ``provider/model``:
+
+    - ``opencode/*`` routes through the local OpenCode CLI (no key).
+    - ``deepseek/*`` uses the direct HTTP client (cheaper: no agent overhead)
+      when ``DEEPSEEK_API_KEY`` is set, and otherwise falls back to the OpenCode
+      CLI (which may have a stored credential).
+    - any other ``provider/*`` also routes through the OpenCode CLI, which owns
+      the credentials for the providers it discovered in the environment.
+    - a bare id keeps the legacy behavior and is treated as a DeepSeek model.
     """
-    if model.startswith("opencode/"):
+    provider, separator, _ = model.partition("/")
+    if separator and provider == "opencode":
+        return OpenCodeClient(model)
+    if separator and provider == "deepseek":
+        if os.environ.get("DEEPSEEK_API_KEY"):
+            return DeepSeekClient()
+        return OpenCodeClient(model)
+    if separator:
         return OpenCodeClient(model)
     return DeepSeekClient()
 

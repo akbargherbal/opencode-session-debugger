@@ -91,8 +91,10 @@ extra skill paths to it if you want them.
 | `DEEPSEEK_API_KEY` | only for paid DeepSeek models | — | `.env` or environment |
 | `DEEPSEEK_BASE_URL` | no | `https://api.deepseek.com` | `.env` |
 | summary cache | no | `~/.cache/session-debugger/summaries` | `SESSION_DEBUGGER_CACHE` or `--cache-dir` |
-| cheap model | no | `opencode/flint-40b-free` | `--cheap-model` |
-| analysis model | no | `opencode/deepseek-v4.1-flash-free` | `--model` |
+| cheap model | no | `models.cheap` in config, then `opencode/flint-40b-free` | `--cheap-model` / `--model` |
+| analysis model | no | `models.strong` in config, then `opencode/deepseek-v4.1-flash-free` | `--model` |
+| excluded providers | no | — | `providers.exclude` in config or `SESSION_DEBUGGER_EXCLUDE_PROVIDERS` |
+| model validation | no | on when the catalog is reachable | `--no-validate-models` |
 | reasoning effort | no | provider default | `--effort low\|high\|max` |
 | hotspot markers | no | built-in English list | `--markers-file FILE` |
 | validator detection | no | `validate\|check\|lint\|verify` | `--validator-pattern REGEX` |
@@ -120,8 +122,8 @@ opencode/mimo-v2.6-flash-free
 opencode/iceman-free
 ```
 
-To go back to the paid DeepSeek models, pass `--cheap-model deepseek-flash`
-and `--model deepseek-v4-pro` (plus `DEEPSEEK_API_KEY`).
+To go back to the paid DeepSeek models, pass `--cheap-model deepseek/deepseek-flash`
+and `--model deepseek/deepseek-v4-pro` (plus `DEEPSEEK_API_KEY`).
 
 | tier | how to use a free model |
 |---|---|
@@ -146,6 +148,53 @@ Caveats:
   `--cheap-model opencode/deepseek-v4.1-flash-free` if you want tighter
   summaries at a bit more time.
 
+## Per-project model config
+
+Pin the two tiers in `.session-debugger.json` (in the project root, or point at
+it with `--config FILE`):
+
+```json
+{
+  "models": {
+    "cheap":  "opencode/flint-40b-free",
+    "strong": { "model": "deepseek/deepseek-v4-pro" }
+  },
+  "providers": { "exclude": ["volcengine"] }
+}
+```
+
+Resolution order per tier: CLI flag → config → built-in default. Ids are
+`provider/model`. They are validated against OpenCode's live catalog, which
+lists the free `opencode/*` models plus every provider whose credentials are in
+the environment. A typo fails before any model call and suggests the closest
+real ids:
+
+```sh
+$ python skill/scripts/session_debug.py models --check opencode/flint-40b-fre
+error: model 'opencode/flint-40b-fre' is not an available model
+  did you mean:
+    opencode/flint-40b-free (free ctx=262,144)
+    opencode/iceman-free (free ctx=262,144)
+    ...
+```
+
+List what you can actually use:
+
+```sh
+python skill/scripts/session_debug.py models              # available models
+python skill/scripts/session_debug.py models --free       # zero-cost only
+python skill/scripts/session_debug.py models --provider deepseek
+python skill/scripts/session_debug.py models --json       # machine-readable
+```
+
+`providers.exclude` hides a provider even while its key is still present in the
+running server's environment; `SESSION_DEBUGGER_EXCLUDE_PROVIDERS=a,b` does the
+same from the environment. Set `--no-validate-models` or
+`SESSION_DEBUGGER_VALIDATE_MODELS=0` to skip validation. If the catalog cannot
+be reached, the tool prints a note and continues with the raw id. The catalog
+is cached for ten minutes under `~/.cache/session-debugger/models.json`
+(`SESSION_DEBUGGER_MODELS_TTL` seconds, `0` disables the cache).
+
 ## Use inside OpenCode
 
 After `./install.sh`, open the project in OpenCode and ask:
@@ -161,8 +210,8 @@ both work.
 
 ```sh
 ./bin/session-debug --help        # full CLI: extract, summarize, merge,
-                                  # prepare, drill, analyze, report, compare,
-                                  # validate, demo
+                                  # prepare, drill, analyze, models, report,
+                                  # compare, validate, demo
 ./bin/debug-session SESSION --skill SKILL [--analyze]
 ./selftest.sh                     # offline self-check
 ./selftest.sh --online            # also checks the API key on two turns

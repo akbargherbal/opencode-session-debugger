@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -51,6 +52,16 @@ from sd.hotspots import load_markers  # noqa: E402
 from sd.outcome import apply_outcome, load_config, run_outcome_check  # noqa: E402
 from sd.summarize import summarize_facts  # noqa: E402
 from sd.llm import DEFAULT_CHEAP_MODEL, DEFAULT_STRONG_MODEL  # noqa: E402
+from sd.models import (  # noqa: E402
+    ModelResolutionError,
+    catalog_providers,
+    excluded_providers,
+    fetch_catalog,
+    filter_models,
+    format_catalog,
+    parse_spec,
+    resolve_model,
+)
 from sd.validators import DEFAULT_VALIDATOR_PATTERN  # noqa: E402
 
 
@@ -131,7 +142,100 @@ def cmd_extract(args: argparse.Namespace) -> int:
     return 0
 
 
+def _config(args: argparse.Namespace) -> dict[str, Any]:
+    return load_config(getattr(args, "config", None))
+
+
+def _validation_disabled(args: argparse.Namespace) -> bool:
+    if getattr(args, "no_validate_models", False):
+        return True
+    value = os.environ.get("SESSION_DEBUGGER_VALIDATE_MODELS", "1").strip().lower()
+    return value in {"0", "false", "no", "off"}
+
+
+def _resolve_tier(args: argparse.Namespace, tier: str, default: str) -> str:
+    """Resolve CLI flag → config → default and validate against the catalog."""
+    config = _config(args)
+    spec: Any = getattr(args, "model", None)
+    if spec is None:
+        models_config = config.get("models")
+        if isinstance(models_config, dict):
+            spec = models_config.get(tier)
+    try:
+        spec = parse_spec(spec if spec is not None else default, label=f"{tier} model")
+    except ModelResolutionError as error:
+        print(f"error: {error}", file=sys.stderr)
+        raise SystemExit(2)
+
+    if _validation_disabled(args):
+        return spec
+
+    models = fetch_catalog()
+    if not models:
+        print(
+            "note: OpenCode model catalog unavailable; skipping model validation",
+            file=sys.stderr,
+        )
+        return spec
+    try:
+        model = resolve_model(
+            spec,
+            models,
+            excluded=excluded_providers(config),
+            label=f"{tier} model",
+        )
+    except ModelResolutionError as error:
+        print(f"error: {error}", file=sys.stderr)
+        raise SystemExit(2)
+    return model.id
+
+
+def cmd_models(args: argparse.Namespace) -> int:
+    config = _config(args)
+    excluded = excluded_providers(config)
+    models = fetch_catalog(refresh=args.refresh)
+    if not models:
+        print(
+            "error: could not read the OpenCode model catalog. Is `opencode` installed "
+            "and its background service running?",
+            file=sys.stderr,
+        )
+        return 2
+
+    if args.check:
+        try:
+            model = resolve_model(
+                args.check, models, excluded=excluded, label="model"
+            )
+        except ModelResolutionError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 2
+        price = "free" if model.is_free else "paid"
+        print(f"ok: {model.id} ({price}) — {model.name}")
+        return 0
+
+    rows = filter_models(
+        models,
+        excluded=excluded,
+        free_only=args.free,
+        provider=args.provider,
+    )
+    if args.json:
+        print(json.dumps([model.as_dict() for model in rows], indent=2))
+        return 0
+    if not rows:
+        print("no matching models", file=sys.stderr)
+        return 1
+    print(format_catalog(rows), flush=True)
+    summary = f"{len(rows)} models, providers: {', '.join(catalog_providers(rows))}"
+    if excluded:
+        summary += f"; excluded: {', '.join(sorted(excluded))}"
+    print(summary, file=sys.stderr)
+    return 0
+
+
 def cmd_summarize(args: argparse.Namespace) -> int:
+    args.model = _resolve_tier(args, "cheap", DEFAULT_CHEAP_MODEL)
     facts = load_json(args.facts)
     meta = facts.get("meta") or {}
     skill_name = args.skill_name or meta.get("skill_name") or ""
@@ -209,6 +313,7 @@ def cmd_prepare(args: argparse.Namespace) -> int:
 
     summaries: dict[str, dict[str, Any]] = {}
     if not args.no_summaries:
+        args.model = _resolve_tier(args, "cheap", DEFAULT_CHEAP_MODEL)
         meta = clean.get("meta") or {}
         skill_name = args.skill_name or meta.get("skill_name") or ""
         if meta.get("degraded") and not args.allow_degraded:
@@ -274,6 +379,7 @@ def cmd_drill(args: argparse.Namespace) -> int:
 
 
 def cmd_analyze(args: argparse.Namespace) -> int:
+    args.model = _resolve_tier(args, "strong", DEFAULT_STRONG_MODEL)
     facts = load_json(args.facts)
     summaries = _load_summaries(args.summaries)
     outcome = _outcome_from_args(args, facts)
@@ -464,7 +570,17 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("summarize", help="summarize each turn with the cheap model")
     p.add_argument("facts")
     p.add_argument("-o", "--out", required=True)
-    p.add_argument("--model", default=DEFAULT_CHEAP_MODEL)
+    p.add_argument(
+        "--model",
+        default=None,
+        help=f"cheap-tier model id (default: models.cheap in config, then {DEFAULT_CHEAP_MODEL})",
+    )
+    p.add_argument("--config", help="path to .session-debugger.json")
+    p.add_argument(
+        "--no-validate-models",
+        action="store_true",
+        help="skip validation against the OpenCode model catalog",
+    )
     p.add_argument("--skill-name", default="")
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument("--limit", type=int)
@@ -489,7 +605,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("session")
     p.add_argument("--out-dir", default="out")
     p.add_argument("--name")
-    p.add_argument("--model", default=DEFAULT_CHEAP_MODEL)
+    p.add_argument(
+        "--model",
+        default=None,
+        help=f"cheap-tier model id (default: models.cheap in config, then {DEFAULT_CHEAP_MODEL})",
+    )
+    p.add_argument(
+        "--no-validate-models",
+        action="store_true",
+        help="skip validation against the OpenCode model catalog",
+    )
     p.add_argument("--skill-name", default="")
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument("--limit", type=int)
@@ -514,7 +639,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("summaries", nargs="?")
     p.add_argument("-o", "--out", default="out/analysis.json")
     p.add_argument("--skill-md")
-    p.add_argument("--model", default=DEFAULT_STRONG_MODEL)
+    p.add_argument(
+        "--model",
+        default=None,
+        help=f"strong-tier model id (default: models.strong in config, then {DEFAULT_STRONG_MODEL})",
+    )
+    p.add_argument(
+        "--no-validate-models",
+        action="store_true",
+        help="skip validation against the OpenCode model catalog",
+    )
     p.add_argument("--drill", action="store_true")
     p.add_argument("--max-tokens", type=int, default=8000)
     p.add_argument("--effort", choices=["low", "high", "max"], default=None)
@@ -523,6 +657,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--validator-pattern", default=DEFAULT_VALIDATOR_PATTERN)
     _add_outcome_args(p)
     p.set_defaults(func=cmd_analyze)
+
+    p = sub.add_parser(
+        "models", help="list and validate the models OpenCode can actually use"
+    )
+    p.add_argument("--config", help="path to .session-debugger.json")
+    p.add_argument("--json", action="store_true", help="machine-readable output")
+    p.add_argument("--free", action="store_true", help="only zero-cost models")
+    p.add_argument("--provider", help="only this provider")
+    p.add_argument("--check", metavar="MODEL", help="validate one model id")
+    p.add_argument("--refresh", action="store_true", help="ignore the cached catalog")
+    p.set_defaults(func=cmd_models)
 
     p = sub.add_parser("report", help="render a report from an analysis JSON")
     p.add_argument("analysis")

@@ -200,7 +200,10 @@ it is not a precision gate.
 ## Files
 
 - `scripts/session_debug.py` — CLI (`extract`, `summarize`, `merge`,
-  `prepare`, `drill`, `analyze`, `report`, `compare`, `validate`, `demo`).
+  `prepare`, `drill`, `analyze`, `models`, `report`, `compare`, `validate`,
+  `demo`).
+- `scripts/sd/models.py` — OpenCode catalog adapter, tier config validation and
+  typo suggestions.
 - `scripts/sd/core.py` — input adapters, deterministic facts, aggregates,
   rendering.
 - `scripts/sd/summarize.py` — cheap fan-out, hotspot windows and cache.

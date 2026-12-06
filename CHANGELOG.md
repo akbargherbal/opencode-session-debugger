@@ -2,6 +2,29 @@
 
 All notable changes to Session Debugger are documented here.
 
+## Unreleased
+
+### Configurable, validated model tiers
+
+- **Per-project tiers.** `.session-debugger.json` accepts
+  `models.cheap` / `models.strong` (string or `{"model": ...}`). Resolution is
+  CLI flag → config → built-in default.
+- **Catalog validation.** Tiers are checked against OpenCode's live catalog
+  (`opencode api GET /api/model`, cached for ten minutes, `opencode models`
+  fallback), which reflects the free `opencode/*` models and providers with
+  credentials in the environment. Typos fail before any model call with ranked
+  suggestions. `--no-validate-models` and
+  `SESSION_DEBUGGER_VALIDATE_MODELS=0` skip it; an unreachable catalog degrades
+  to a warning.
+- **Provider exclusions.** `providers.exclude` in config (or
+  `SESSION_DEBUGGER_EXCLUDE_PROVIDERS=a,b`) hides legacy providers such as
+  Volcengine Ark even when a key is still present in the running server.
+- **New command.** `session_debug.py models [--free] [--provider NAME]
+  [--json] [--check MODEL]` lists and validates available models.
+- **Routing.** Canonical ids are `provider/model`: `opencode/*` and other
+  providers route through `opencode run`; `deepseek/*` uses the direct HTTP
+  client with the prefix stripped; bare ids keep the legacy DeepSeek behavior.
+
 ## v1.1.0 — 2026-12-06
 
 Implements the v1.1.0 plan (`docs/PLAN-v1.1.0.md`): trustworthy metrics,
