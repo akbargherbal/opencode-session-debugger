@@ -4,4 +4,5 @@ __pycache__/
 *.pyc
 .cache/
 # Local, untracked session exports (may contain real project or lyric text).
+local_workspace/
 local_worksapce/
