@@ -25,8 +25,15 @@ directory OpenCode reports for this skill rather than guessing.
 1. **Session export** — a JSON list of messages, or a native `{info, parts}`
    export.
 2. **Skill directory** — the directory containing the skill's `SKILL.md`. The
-   diagnosis is much weaker without it.
-3. **Optional known-fault list** — if the user already knows what went wrong,
+   diagnosis is much weaker without it. If the user attached a `.zip`, extract
+   it first (for example `unzip -q skill.zip -d /tmp/skill/`) and use the
+   extracted directory; the scripts do not read zip files.
+3. **Model config** — optional path to a JSON config (for example
+   `/content/config.json`). When the user names one, pass `--config PATH` to
+   `prepare`; otherwise `.session-debugger.json` in the working directory is
+   used. Inside OpenCode you are the high-end model, so configure the cheap
+   tier only and skip `analyze`.
+4. **Optional known-fault list** — if the user already knows what went wrong,
    use it as a recall test for the pipeline.
 
 ## Workflow
@@ -36,8 +43,25 @@ directory OpenCode reports for this skill rather than guessing.
 ```sh
 python scripts/session_debug.py prepare <session.json> \
   --out-dir out \
-  --skill-name <skill-name>
+  --skill-name <skill-name> \
+  --config <config.json>          # omit when .session-debugger.json is in cwd
 ```
+
+Model tiers come from `models.cheap` / `models.strong` in the config, then the
+built-in defaults; `--model` overrides both. A typical interactive config sets
+only the cheap model, because the OpenCode agent itself is the strong tier:
+
+```json
+{
+  "models": {
+    "cheap": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+  }
+}
+```
+
+If a configured id is wrong, `prepare` stops before any model call and prints
+near matches; run `python scripts/session_debug.py models --check <id>` to
+debug it.
 
 This writes:
 
@@ -127,7 +151,10 @@ Rules:
 
 ### 5. Optional: automated analysis and recall test
 
-For a batch/CI run, the bundled script can call a high-end model:
+For a batch/CI run, the bundled script can call a high-end model. **Inside
+OpenCode, skip this step**: you are already the high-end model selected in the
+status line (for example Nemotron Ultra at high effort), so writing the report
+yourself is cheaper and better than spawning a nested `opencode run`.
 
 ```sh
 python scripts/session_debug.py analyze \
