@@ -47,8 +47,11 @@ from sd.core import (  # noqa: E402
     render_trace,
     write_json,
 )
+from sd.hotspots import load_markers  # noqa: E402
+from sd.outcome import apply_outcome, load_config, run_outcome_check  # noqa: E402
 from sd.summarize import summarize_facts  # noqa: E402
 from sd.llm import DEFAULT_CHEAP_MODEL, DEFAULT_STRONG_MODEL  # noqa: E402
+from sd.validators import DEFAULT_VALIDATOR_PATTERN  # noqa: E402
 
 
 def _strip_raw(facts: dict[str, Any]) -> dict[str, Any]:
@@ -72,8 +75,41 @@ def _load_summaries(path: str | None) -> dict[str, dict[str, Any]]:
     return data.get("summaries", data) if isinstance(data, dict) else {}
 
 
+def _markers(args: argparse.Namespace) -> list[str] | None:
+    path = getattr(args, "markers_file", None)
+    return load_markers(path) if path else None
+
+
+def _outcome_from_args(args: argparse.Namespace, facts: dict[str, Any]) -> dict[str, Any] | None:
+    """Run a user-supplied artifact check, with optional config defaults."""
+    config = load_config(getattr(args, "config", None))
+    artifact = getattr(args, "artifact", None) or config.get("artifact")
+    command = getattr(args, "check", None) or config.get("check")
+    preset = getattr(args, "check_preset", None) or config.get("check_preset")
+    maqam = getattr(args, "maqam", None) or config.get("maqam")
+    timeout = getattr(args, "check_timeout", None) or config.get("check_timeout") or 60
+    cwd = getattr(args, "check_cwd", None) or config.get("check_cwd")
+    if not artifact and not command and not preset:
+        return None
+    return run_outcome_check(
+        artifact,
+        command,
+        timeout=int(timeout),
+        cwd=cwd,
+        preset=preset,
+        maqam=maqam,
+        facts=facts,
+    )
+
+
 def cmd_extract(args: argparse.Namespace) -> int:
-    facts = extract_session(args.session)
+    facts = extract_session(
+        args.session,
+        validator_pattern=getattr(args, "validator_pattern", DEFAULT_VALIDATOR_PATTERN),
+        markers=_markers(args),
+    )
+    outcome = _outcome_from_args(args, facts)
+    apply_outcome(facts, outcome)
     if args.out:
         write_json(args.out, _strip_raw(facts))
     meta = facts["meta"]
@@ -122,6 +158,7 @@ def cmd_summarize(args: argparse.Namespace) -> int:
         max_chars=args.max_chars,
         max_tokens=args.max_tokens,
         use_cache=not args.no_cache,
+        markers=_markers(args),
     )
     write_json(args.out, result)
     usage = result["usage"]
@@ -142,7 +179,7 @@ def cmd_summarize(args: argparse.Namespace) -> int:
 def cmd_merge(args: argparse.Namespace) -> int:
     facts = load_json(args.facts)
     summaries = _load_summaries(args.summaries)
-    trace = render_trace(facts, summaries)
+    trace = render_trace(facts, summaries, markers=_markers(args))
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(trace, encoding="utf-8")
     if args.jsonl:
@@ -152,7 +189,13 @@ def cmd_merge(args: argparse.Namespace) -> int:
 
 
 def cmd_prepare(args: argparse.Namespace) -> int:
-    facts = extract_session(args.session)
+    facts = extract_session(
+        args.session,
+        validator_pattern=getattr(args, "validator_pattern", DEFAULT_VALIDATOR_PATTERN),
+        markers=_markers(args),
+    )
+    outcome = _outcome_from_args(args, facts)
+    apply_outcome(facts, outcome)
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = args.name or _stem(args.session)
@@ -185,11 +228,15 @@ def cmd_prepare(args: argparse.Namespace) -> int:
                 limit=args.limit,
                 max_chars=args.max_chars,
                 use_cache=not args.no_cache,
+                markers=_markers(args),
             )
             summaries = result["summaries"]
             write_json(summaries_path, result)
 
-    trace_path.write_text(render_trace(clean, summaries), encoding="utf-8")
+    trace_path.write_text(
+        render_trace(clean, summaries, markers=_markers(args)),
+        encoding="utf-8",
+    )
     jsonl_path.write_text(facts_jsonl(clean, summaries), encoding="utf-8")
     print(f"session: {clean['meta']['session_id']}")
     print(f"turns: {clean['meta']['assistant_turns']}")
@@ -229,6 +276,9 @@ def cmd_drill(args: argparse.Namespace) -> int:
 def cmd_analyze(args: argparse.Namespace) -> int:
     facts = load_json(args.facts)
     summaries = _load_summaries(args.summaries)
+    outcome = _outcome_from_args(args, facts)
+    if outcome is not None:
+        apply_outcome(facts, outcome)
     result = analyze_facts(
         facts,
         summaries,
@@ -238,6 +288,12 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         max_tokens=args.max_tokens,
         partial_path=args.out,
         effort=args.effort,
+        allow_repair=not getattr(args, "no_repair", False),
+        markers=_markers(args),
+        validator_pattern=getattr(
+            args, "validator_pattern", DEFAULT_VALIDATOR_PATTERN
+        ),
+        outcome=outcome,
     )
     write_json(args.out, result)
     report_md = Path(args.out).with_suffix(".md")
@@ -347,7 +403,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
 def cmd_validate(args: argparse.Namespace) -> int:
     report = load_json(args.report)
     expected = load_json(args.expected)
-    result = validate_report(report, expected)
+    result = validate_report(report, expected, match_mode=args.match_mode)
     print(json.dumps(result, indent=2))
     recall = result.get("recall")
     if recall is None:
@@ -381,6 +437,16 @@ def cmd_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def _add_outcome_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--artifact", help="final artifact to check, or 'auto'")
+    parser.add_argument("--check", help="checker command; use {artifact} as the path")
+    parser.add_argument("--check-timeout", type=int, default=None)
+    parser.add_argument("--check-cwd")
+    parser.add_argument("--check-preset")
+    parser.add_argument("--maqam")
+    parser.add_argument("--config", help="path to .session-debugger.json")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Debug an AI agent session by merging deterministic facts with cheap per-turn summaries."
@@ -390,6 +456,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("extract", help="extract deterministic facts (no LLM)")
     p.add_argument("session")
     p.add_argument("-o", "--out")
+    p.add_argument("--validator-pattern", default=DEFAULT_VALIDATOR_PATTERN)
+    p.add_argument("--markers-file")
+    _add_outcome_args(p)
     p.set_defaults(func=cmd_extract)
 
     p = sub.add_parser("summarize", help="summarize each turn with the cheap model")
@@ -405,6 +474,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cache-dir")
     p.add_argument("--no-cache", action="store_true")
     p.add_argument("--allow-degraded", action="store_true")
+    p.add_argument("--markers-file")
     p.set_defaults(func=cmd_summarize)
 
     p = sub.add_parser("merge", help="merge facts and summaries into a trace")
@@ -412,6 +482,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("summaries", nargs="?")
     p.add_argument("-o", "--out", required=True)
     p.add_argument("--jsonl")
+    p.add_argument("--markers-file")
     p.set_defaults(func=cmd_merge)
 
     p = sub.add_parser("prepare", help="extract + summarize + merge in one step")
@@ -427,6 +498,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-cache", action="store_true")
     p.add_argument("--no-summaries", action="store_true")
     p.add_argument("--allow-degraded", action="store_true")
+    p.add_argument("--validator-pattern", default=DEFAULT_VALIDATOR_PATTERN)
+    p.add_argument("--markers-file")
+    _add_outcome_args(p)
     p.set_defaults(func=cmd_prepare)
 
     p = sub.add_parser("drill", help="print raw turn content for selected turns")
@@ -444,6 +518,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--drill", action="store_true")
     p.add_argument("--max-tokens", type=int, default=8000)
     p.add_argument("--effort", choices=["low", "high", "max"], default=None)
+    p.add_argument("--no-repair", action="store_true", help="disable the evidence-repair retry")
+    p.add_argument("--markers-file")
+    p.add_argument("--validator-pattern", default=DEFAULT_VALIDATOR_PATTERN)
+    _add_outcome_args(p)
     p.set_defaults(func=cmd_analyze)
 
     p = sub.add_parser("report", help="render a report from an analysis JSON")
@@ -464,6 +542,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("report")
     p.add_argument("expected")
     p.add_argument("--min-recall", type=float, default=0.0)
+    p.add_argument(
+        "--match-mode",
+        choices=["finding", "legacy"],
+        default="finding",
+        help="strict same-finding match (default) or v1.0.0 legacy recall",
+    )
     p.set_defaults(func=cmd_validate)
 
     p = sub.add_parser("demo", help="run the deterministic layer on the two sample sessions")

@@ -3,3 +3,5 @@ debug-out/
 __pycache__/
 *.pyc
 .cache/
+# Local, untracked session exports (may contain real project or lyric text).
+local_worksapce/

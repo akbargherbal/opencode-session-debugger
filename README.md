@@ -1,9 +1,12 @@
-# Session Debugger 1.0.0
+# Session Debugger 1.1.0
 
 Debug an OpenCode agent **skill** by reviewing a real session: a deterministic
 sidecar extracts facts, a cheap model summarizes each turn, and a high-end model
 (or the OpenCode agent itself) reads the merged trace, drills into raw turns,
 and produces evidence-backed findings plus concrete skill edits.
+
+v1.1.0 adds quote-level evidence verification, hotspot reasoning windows,
+validator-loop analysis, and an optional final-artifact outcome check.
 
 Nothing is tied to a particular skill domain. You supply a session export and
 the skill directory; everything else has a default.
@@ -44,7 +47,7 @@ skill (recommended), not just the session.
 ## 60-second start
 
 ```sh
-unzip session-debugger-1.0.0.zip
+unzip session-debugger-1_1_0.zip
 cd session-debugger
 
 # 1. Install the skill for OpenCode (project or global):
@@ -91,6 +94,12 @@ extra skill paths to it if you want them.
 | cheap model | no | `opencode/flint-40b-free` | `--cheap-model` |
 | analysis model | no | `opencode/deepseek-v4.1-flash-free` | `--model` |
 | reasoning effort | no | provider default | `--effort low\|high\|max` |
+| hotspot markers | no | built-in English list | `--markers-file FILE` |
+| validator detection | no | `validate\|check\|lint\|verify` | `--validator-pattern REGEX` |
+| final artifact | no | off | `--artifact PATH` (or `auto`) |
+| outcome checker | no | off | `--check "CMD {artifact}"` or `--check-preset NAME` |
+| checker timeout | no | 60 s | `--check-timeout SEC` |
+| config file | no | `.session-debugger.json` | `--config FILE` |
 
 The defaults are free OpenCode models, so the tool works with **no API key**.
 `.env` is loaded from the package directory and the current directory (current
@@ -174,17 +183,98 @@ Useful partial runs:
 # recall test against a file of known faults
 ./bin/debug-session session.json --skill my-skill --analyze \
   --expected known-faults.json
+
+# check the final deliverable, then analyze the process and the product
+./bin/debug-session session.json --skill my-skill --analyze \
+  --artifact debug-out/final.abc \
+  --check "python my-skill/scripts/validate.py --score {artifact}"
 ```
+
+## Trustworthy reports
+
+- **Strict recall.** `validate` now requires the keyword and the cited turn to
+  occur in the *same* finding or skill change. Use `--match-mode legacy` to
+  reproduce the old, looser v1.0.0 score for comparison. The output lists which
+  finding matched each fault and an informational `precision_proxy`.
+- **Evidence verification.** Analysis JSON schema v2 adds
+  `findings[].evidence = [{turn, quote, source}]`. Quotes must exist in the
+  visible turn text (NFKC-normalised, whitespace and case ignored). A missing
+  turn is dropped; a missing quote on a complete turn moves the finding to
+  **Unverified findings** and caps its confidence at 0.30. A quote that falls
+  outside a truncated prefix is marked `unverifiable_truncated`, not failed.
+  The analysis model gets one repair retry (`--no-repair` disables it).
+- **Hotspot windows.** Long reasoning turns are ranked deterministically
+  (reasoning tokens, duration, unusual size, repeated calls, tool errors,
+  stuck validators). The summarizer and analyst see labelled head, tail and
+  mid-text windows around pivot words (`wait`, `actually`, `recompute`, ...),
+  so a mid-reasoning change of mind is no longer clipped away.
+- **Validator loops.** Tool calls matching `--validator-pattern` are parsed as
+  JSONL (preferred) or legacy PASS/FAIL text. The trace shows a rule × run grid
+  and classifies rules as `fixed`, `stuck`, `oscillating`, `regressed` or
+  `never_passed`. Exit 0 with a FAIL line is reported as a semantic failure.
+- **Truncation-aware facts.** A truncated export no longer creates a false
+  `x9 ?()` repeated-call signal. `tool_errors` stays an integer in JSON;
+  `tool_errors_status` becomes `unknown_truncated` when the error count cannot
+  be trusted.
+
+## Final-artifact check (optional)
+
+The process can look healthy while the deliverable is broken. Pass a
+user-supplied checker and the tool records exit code, duration, clipped output,
+and the artifact SHA-256/size in `facts.outcome`:
+
+```sh
+./bin/debug-session session.json \
+  --artifact debug-out/final.abc \
+  --check "python my-skill/scripts/validate.py --score {artifact}" \
+  --check-timeout 60
+```
+
+The result is rendered in the trace header and supplied to the analysis as an
+**authoritative** outcome block. If the final turn claims success while the
+checker failed or timed out, the turn gets a heuristic `claim_vs_outcome` flag.
+Presets live in `skill/scripts/sd/presets/`; `--check-preset abc-maqam` runs the
+bundled example validator (add `--maqam kurd` for skills that take a maqam).
+
+**Security:** the checker command comes only from the command line or an
+explicit `.session-debugger.json`; it is never derived from session content.
+It runs with `shell=False`, `shlex.split`, and a timeout. `--artifact auto`
+uses the last `write`/`edit` path and is off by default.
+
+`.session-debugger.json` is optional JSON, for example:
+
+```json
+{
+  "artifact": "out/final.abc",
+  "check": "python my-skill/scripts/validate.py --score {artifact}",
+  "check_timeout": 60
+}
+```
+
+## Validator protocol for skill authors
+
+JSONL output is additive: keep your human-readable PASS/FAIL text if you like,
+and print one object per rule. The analyzer prefers these lines:
+
+```python
+import json
+print(json.dumps({"rule": "bar_duration", "pass": False,
+                  "value": "7.5/8", "where": "verse_1:bar3"}))
+```
+
+Required keys are `rule` and `pass`; `value`, `where`, and `message` are
+optional. A top-level `{"rules": [...]}` object also works. The bundled
+`examples/abc-score-writer/scripts/validate.py` demonstrates both formats.
 
 ## What you get
 
 | file | contents |
 |---|---|
-| `debug-out/<name>.facts.json` | deterministic facts: tools, statuses, exit codes, durations, tokens, context, truncation, repeated calls |
+| `debug-out/<name>.facts.json` | deterministic facts: tools, statuses, exit codes, durations, tokens, context, truncation, repeated calls, hotspots, validator runs, outcome |
 | `debug-out/<name>.summaries.json` | one structured summary per turn (intent, action, expected, observed, mismatch, verification, anchors) |
-| `debug-out/<name>.trace.md` | the merged, human/LLM-readable table plus notable turn details |
+| `debug-out/<name>.trace.md` | the merged, human/LLM-readable table, hotspots, validator-loop grid and notable turn details |
 | `debug-out/<name>.trace.jsonl` | one JSON object per turn |
-| `debug-out/<name>.analysis.md` | verdict, findings with turn IDs, proposed skill changes, open questions |
+| `debug-out/<name>.analysis.md` | verdict, evidence-verified findings, verification badges, proposed skill changes, open questions |
 
 ## How it works
 
@@ -193,16 +283,22 @@ Useful partial runs:
 2. **Cheap per-turn summaries.** One call per turn to the cheap model (default
    `opencode/flint-40b-free`, free). Calls run in parallel and are cached by a
    hash of the exact prompt, so reruns are free and nothing is skill-specific.
-3. **Merge.** Facts and summaries are joined by message ID.
+   Hotspot turns use marker windows in the user prompt; non-hotspot prompts are
+   byte-identical to v1.0.0, preserving old cache entries.
+3. **Merge.** Facts and summaries are joined by message ID. Validator runs and
+   hotspot windows are annotated before rendering.
 4. **High-end analysis.** Either the OpenCode agent reads the trace, or
    `--analyze` calls the analysis model (default
    `opencode/deepseek-v4.1-flash-free`, free) once, with one optional capped
    drill-down pass over at most five raw turns.
-5. **Report.** Findings cite turns, separate observation from inference, and
-   propose edits to specific files.
+5. **Verify and report.** Turn IDs and quotes are checked against the visible
+   raw text. Unverified findings are demoted, a verification badge and summary
+   line are added, and the outcome check (when supplied) is authoritative.
 
-Cost on the bundled 17-turn fixture: summaries ~12.8k prompt + ~2.8k completion
-tokens in ~4 s; one default analysis ~8.9k prompt + ~8.9k completion tokens.
+Cost on the bundled 17-turn fixture with the free defaults (via `opencode`):
+summaries ~22.3k prompt + ~35.8k completion tokens; one default analysis pass
+~15k prompt + ~3.1k completion + ~14k reasoning tokens. Free models cost no
+money but add wall-clock time; the paid DeepSeek baseline is smaller.
 
 ## Troubleshooting
 
@@ -210,8 +306,10 @@ tokens in ~4 s; one default analysis ~8.9k prompt + ~8.9k completion tokens.
 session was clipped to save tokens). Use a full export, or pass
 `--allow-degraded` and treat the result as low-confidence.
 
-**No summaries were produced.** `DEEPSEEK_API_KEY` is missing; the wrapper
-falls back to a deterministic trace and says so. Add it to `.env`.
+**No summaries were produced.** For the free defaults, make sure the
+`opencode` CLI is installed and can run the requested model. For paid DeepSeek
+models, set `DEEPSEEK_API_KEY` in `.env` or the environment. The wrapper falls
+back to a deterministic trace and says so.
 
 **The skill is not listed in OpenCode.** Confirm the path is
 `.opencode/skills/session-debugger/SKILL.md` (or the global equivalent) and use
@@ -242,6 +340,8 @@ session-debugger/
 │   └── scripts/
 │       ├── session_debug.py
 │       └── sd/{core,summarize,analyze,llm}.py
+│           + {evidence,hotspots,validators,outcome}.py
+│           + presets/abc-maqam.json
 ├── examples/                  # synthetic 7-fault fixture, safe to delete
 ├── tests/                     # deterministic unit tests (no API calls)
 ├── .env.example
@@ -251,9 +351,17 @@ session-debugger/
 ## Limits
 
 - One session per run. Compare sessions with `./bin/session-debug compare`.
-- Summaries are an index, not evidence. Content-level bugs need a drill-down
-  and a final-artifact check.
-- Large tool outputs are clipped head/tail/error-lines before summarization.
+- Summaries are an index, not evidence. The evidence verifier checks that a
+  quote exists, not that the inference is correct. Content-level bugs still
+  need a drill-down and a final-artifact check.
+- Large tool outputs are clipped head/tail/error-lines before summarization;
+  hotspot reasoning windows are capped at roughly 3.5K chars per turn and 12K
+  chars in the analysis prompt.
+- Validator classification is deterministic and conservative. Truncated
+  payloads are reported as `unknown` and excluded from stuck/oscillation
+  inference.
+- The outcome checker is user-supplied and domain-specific. It is not a
+  general correctness proof of the artifact.
 - The skill spec loader inlines text files up to 20 KB each and 40 KB total.
 - The default analysis is single-shot. It will not chase a long chain of
   hypotheses; that is deliberate for cost and predictability.

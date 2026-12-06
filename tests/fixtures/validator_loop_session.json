@@ -1,0 +1,266 @@
+{
+  "id": "ses_validator_loop",
+  "messages": [
+    {
+      "info": {
+        "id": "msg_val_user",
+        "role": "user",
+        "time": {
+          "created": 1000
+        }
+      },
+      "parts": [
+        {
+          "type": "text",
+          "text": "Validate and fix the score."
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "msg_val_r1",
+        "role": "assistant",
+        "time": {
+          "created": 2000,
+          "completed": 3000
+        },
+        "tokens": {
+          "input": 102,
+          "output": 50,
+          "reasoning": 10,
+          "cache": {
+            "read": 100,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls",
+        "model": {
+          "id": "other-model",
+          "provider": "test"
+        }
+      },
+      "parts": [
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_msg_val_r1",
+          "state": {
+            "status": "error",
+            "input": {
+              "command": "python validate.py --score out/score.abc"
+            },
+            "output": "{\"rule\": \"bar_duration\", \"pass\": false, \"value\": \"7.5/8\", \"where\": \"verse_1:bar3\"}\n{\"rule\": \"section_bars\", \"pass\": false, \"value\": \"7/8\", \"where\": \"section_B\"}\n{\"rule\": \"lyrics\", \"pass\": false, \"value\": \"12/10\", \"where\": \"section_C\"}\n{\"rule\": \"tempo\", \"pass\": false, \"value\": \"120/100\", \"where\": \"header\"}",
+            "metadata": {
+              "exit": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "msg_val_r2",
+        "role": "assistant",
+        "time": {
+          "created": 3000,
+          "completed": 4000
+        },
+        "tokens": {
+          "input": 103,
+          "output": 50,
+          "reasoning": 10,
+          "cache": {
+            "read": 100,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls",
+        "model": {
+          "id": "other-model",
+          "provider": "test"
+        }
+      },
+      "parts": [
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_msg_val_r2",
+          "state": {
+            "status": "error",
+            "input": {
+              "command": "python validate.py --score out/score.abc"
+            },
+            "output": "{\"rule\": \"bar_duration\", \"pass\": false, \"value\": \"7.5/8\", \"where\": \"verse_1:bar3\"}\n{\"rule\": \"section_bars\", \"pass\": true, \"value\": \"8/8\", \"where\": \"section_B\"}\n{\"rule\": \"lyrics\", \"pass\": false, \"value\": \"12/10\", \"where\": \"section_C\"}\n{\"rule\": \"tempo\", \"pass\": true, \"value\": \"100/100\", \"where\": \"header\"}",
+            "metadata": {
+              "exit": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "msg_val_r3",
+        "role": "assistant",
+        "time": {
+          "created": 4000,
+          "completed": 5000
+        },
+        "tokens": {
+          "input": 104,
+          "output": 50,
+          "reasoning": 10,
+          "cache": {
+            "read": 100,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls",
+        "model": {
+          "id": "other-model",
+          "provider": "test"
+        }
+      },
+      "parts": [
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_msg_val_r3",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "python validate.py --score out/score.abc"
+            },
+            "output": "{\"rule\": \"bar_duration\", \"pass\": false, \"value\": \"7.5/8\", \"where\": \"verse_1:bar3\"}\n{\"rule\": \"section_bars\", \"pass\": true, \"value\": \"8/8\", \"where\": \"section_B\"}\n{\"rule\": \"lyrics\", \"pass\": true, \"value\": \"10/10\", \"where\": \"section_C\"}\n{\"rule\": \"tempo\", \"pass\": true, \"value\": \"100/100\", \"where\": \"header\"}",
+            "metadata": {
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "msg_val_r4",
+        "role": "assistant",
+        "time": {
+          "created": 5000,
+          "completed": 6000
+        },
+        "tokens": {
+          "input": 105,
+          "output": 50,
+          "reasoning": 10,
+          "cache": {
+            "read": 100,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls",
+        "model": {
+          "id": "other-model",
+          "provider": "test"
+        }
+      },
+      "parts": [
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_msg_val_r4",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "python validate.py --score out/score.abc"
+            },
+            "output": "{\"rule\": \"bar_duration\", \"pass\": true, \"value\": \"8/8\", \"where\": \"verse_1:bar3\"}\n{\"rule\": \"section_bars\", \"pass\": true, \"value\": \"8/8\", \"where\": \"section_B\"}\n{\"rule\": \"lyrics\", \"pass\": true, \"value\": \"10/10\", \"where\": \"section_C\"}\n{\"rule\": \"tempo\", \"pass\": true, \"value\": \"100/100\", \"where\": \"header\"}\nFAIL bar_duration: still 7.5/8",
+            "metadata": {
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "msg_val_r5",
+        "role": "assistant",
+        "time": {
+          "created": 6000,
+          "completed": 7000
+        },
+        "tokens": {
+          "input": 106,
+          "output": 50,
+          "reasoning": 10,
+          "cache": {
+            "read": 100,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls",
+        "model": {
+          "id": "other-model",
+          "provider": "test"
+        }
+      },
+      "parts": [
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_msg_val_r5",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "python validate.py --score out/score.abc"
+            },
+            "output": "{\"rule\": \"bar_duration\", \"pass\": false, \"value\": \"7.5/8\", \"where\": \"verse_1:bar3\"}\n{\"rule\": \"section_bars\", \"pass\": true, \"value\": \"8/8\", \"where\": \"section_B\"}\n{\"rule\": \"lyrics\", \"pass\": false, \"value\": \"12/10\", \"where\": \"section_C\"}\n{\"rule\": \"tempo\", \"pass\": true, \"value\": \"100/100\", \"where\": \"header\"}\nFAIL lyrics: regressed to 12/10",
+            "metadata": {
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "msg_val_final",
+        "role": "assistant",
+        "time": {
+          "created": 8000,
+          "completed": 9000
+        },
+        "tokens": {
+          "input": 108,
+          "output": 50,
+          "reasoning": 10,
+          "cache": {
+            "read": 100,
+            "write": 0
+          }
+        },
+        "finish": "stop",
+        "model": {
+          "id": "other-model",
+          "provider": "test"
+        }
+      },
+      "parts": [
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_msg_val_final",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "echo done"
+            },
+            "output": "done",
+            "metadata": {
+              "exit": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

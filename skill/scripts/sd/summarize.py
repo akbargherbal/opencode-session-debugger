@@ -19,6 +19,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .core import clip_text, sha256_text, write_json
+from .evidence import filter_anchors
+from .hotspots import ensure_hotspots, windows
 from .llm import DEFAULT_CHEAP_MODEL, LLMError, make_client, parse_json_object
 
 PROMPT_VERSION = "2026-12-04.2"
@@ -65,18 +67,31 @@ VALID_MISMATCH = {"none", "possible", "clear", "unknown"}
 VALID_VERIFICATION = {"verified", "assumed", "unknown"}
 
 
-def _part_lines(turn: dict[str, Any], max_chars: int) -> str:
+def _part_lines(
+    turn: dict[str, Any],
+    max_chars: int,
+    *,
+    hotspot: bool = False,
+    markers: list[str] | None = None,
+) -> str:
     lines: list[str] = []
     budget = max_chars
     for part in turn.get("parts") or []:
         part_type = part.get("type")
-        if part_type == "reasoning":
-            text = clip_text(part.get("text") or "", max_chars=budget)
-            lines.append("[reasoning]\n" + text)
-            budget -= len(text)
-        elif part_type == "text":
-            text = clip_text(part.get("text") or "", max_chars=budget)
-            lines.append("[assistant text]\n" + text)
+        if part_type in ("reasoning", "text"):
+            raw = part.get("text") or ""
+            if hotspot:
+                text = windows(
+                    str(raw),
+                    markers,
+                    max_chars=max(200, min(budget, 3_500)),
+                )
+            else:
+                # Byte-identical to v1.0.0 for non-hotspot turns, preserving
+                # the existing summary cache.
+                text = clip_text(raw, max_chars=budget)
+            label = "[reasoning]" if part_type == "reasoning" else "[assistant text]"
+            lines.append(label + "\n" + text)
             budget -= len(text)
         elif part_type == "tool":
             head = f"[tool_call name={part.get('name') or 'unknown'} status={part.get('status') or 'unknown'}]"
@@ -102,6 +117,8 @@ def build_user_prompt(
     user_request: str,
     skill_name: str,
     max_chars: int = 7000,
+    hotspot: bool = False,
+    markers: list[str] | None = None,
 ) -> str:
     facts = {
         "index": turn.get("index"),
@@ -132,7 +149,7 @@ def build_user_prompt(
         f"{json.dumps(facts, ensure_ascii=False)}\n"
         f"{source_note}\n"
         "TURN CONTENT:\n"
-        f"{_part_lines(turn, max_chars)}\n\n"
+        f"{_part_lines(turn, max_chars, hotspot=hotspot, markers=markers)}\n\n"
         f"{SUMMARY_INSTRUCTIONS}"
     )
 
@@ -194,12 +211,16 @@ def summarize_one(
     model: str,
     max_chars: int = 7000,
     max_tokens: int = 700,
+    hotspot: bool = False,
+    markers: list[str] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     prompt = build_user_prompt(
         turn,
         user_request=user_request,
         skill_name=skill_name,
         max_chars=max_chars,
+        hotspot=hotspot,
+        markers=markers,
     )
     last_error: Exception | None = None
     last_text = ""
@@ -217,6 +238,9 @@ def summarize_one(
         try:
             parsed = parse_json_object(result.text)
             summary = validate_summary(parsed)
+            # Anchors must exist verbatim in the visible turn.  A fabricated
+            # anchor is worse than no anchor.
+            summary["anchors"] = filter_anchors(summary.get("anchors") or [], turn)
             return summary, result.as_dict()
         except Exception as error:  # malformed JSON / schema violation
             last_error = error
@@ -258,6 +282,7 @@ def summarize_facts(
     max_chars: int = 7000,
     max_tokens: int = 700,
     use_cache: bool = True,
+    markers: list[str] | None = None,
     progress: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     progress = progress or (lambda message: print(message, file=sys.stderr))
@@ -285,13 +310,21 @@ def summarize_facts(
     usage_rows: list[dict[str, Any]] = []
     errors: dict[str, str] = {}
     cache_hits = 0
+    hotspot_ids = {
+        row.get("turn_id")
+        for row in ensure_hotspots(facts, markers=markers)
+        if row.get("turn_id")
+    }
 
     def work(turn: dict[str, Any]) -> tuple[str, dict[str, Any], dict[str, Any], bool]:
+        is_hotspot = turn["id"] in hotspot_ids
         prompt = build_user_prompt(
             turn,
             user_request=user_request,
             skill_name=skill_name,
             max_chars=max_chars,
+            hotspot=is_hotspot,
+            markers=markers,
         )
         key = _cache_key(model, prompt, user_request=user_request, skill_name=skill_name)
         cache_path = cache_dir / f"{key}.json"
@@ -306,6 +339,8 @@ def summarize_facts(
             model=model,
             max_chars=max_chars,
             max_tokens=max_tokens,
+            hotspot=is_hotspot,
+            markers=markers,
         )
         if use_cache:
             write_json(cache_path, {"summary": summary, "llm": llm, "turn_id": turn["id"]})

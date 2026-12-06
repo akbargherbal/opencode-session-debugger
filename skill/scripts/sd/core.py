@@ -26,6 +26,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterable
 
+from .evidence import filter_anchors, turn_text_index
+from .hotspots import annotate_hotspots, ensure_hotspots, render_hotspots
+from .validators import (
+    DEFAULT_VALIDATOR_PATTERN,
+    annotate_validators,
+    render_validator_grid,
+)
+
 TRUNC_RE = re.compile(r"\[truncated: ([\d,]+) more chars, ([\d,]+) total\]")
 CREATED_RE = re.compile(r'"created"\s*:\s*(\d+)')
 FIRST_TOKEN_RE = re.compile(r'"firstToken"\s*:\s*(\d+)')
@@ -247,7 +255,7 @@ def _normalise_parts(raw: Any) -> tuple[list[dict[str, Any]], bool, dict[str, An
                         "title": state.get("title"),
                         "metadata": state.get("metadata"),
                         "time": state.get("time"),
-                        "truncated": False,
+                        "truncated": bool(item.get("truncated") or state.get("truncated")),
                     }
                 )
             elif part_type in ("step-start", "step-finish", "snapshot", "patch"):
@@ -401,6 +409,9 @@ def _turn_flags(turn: dict[str, Any]) -> list[str]:
     tool_parts = [p for p in turn["parts"] if p.get("type") == "tool"]
     if tool_parts and all(p.get("truncated") for p in tool_parts):
         flags.append("tool_payload_truncated")
+        # Every tool result this turn was clipped in the source export, so the
+        # absence of an error is not evidence that the call succeeded.
+        flags.append("status_unverified")
     if any(_tool_exit_error(p) for p in tool_parts):
         flags.append("tool_error")
     return flags
@@ -409,14 +420,20 @@ def _turn_flags(turn: dict[str, Any]) -> list[str]:
 SIGNATURE_KEYS = ("filePath", "path", "command", "pattern", "url", "id")
 
 
-def _call_signature(call: dict[str, Any]) -> str:
+def _call_signature(call: dict[str, Any]) -> str | None:
     """A stable fingerprint for "the agent did the same thing again".
 
     Only the arguments that identify the target are used, so re-running the
     same read or command for the same file collapses to one signature even if
     cosmetic fields differ.
+
+    Returns ``None`` for an unknown tool name or a truncated payload.  Those
+    calls cannot be attributed, and collapsing them into ``?()`` was the source
+    of a false "repeated call" signal on truncated exports.
     """
-    name = str(call.get("name") or "?")
+    name = str(call.get("name") or "").strip()
+    if not name or name == "?" or call.get("truncated"):
+        return None
     value = call.get("input")
     parts: list[str] = []
     if isinstance(value, dict):
@@ -458,7 +475,12 @@ def _tool_calls(turn: dict[str, Any]) -> list[dict[str, Any]]:
 # Session extraction
 # ---------------------------------------------------------------------------
 
-def extract_session(path: str | os.PathLike[str]) -> dict[str, Any]:
+def extract_session(
+    path: str | os.PathLike[str],
+    *,
+    validator_pattern: str = DEFAULT_VALIDATOR_PATTERN,
+    markers: Iterable[str] | None = None,
+) -> dict[str, Any]:
     raw_messages, container = _load_raw(path)
     messages = [_normalise_message(m) for m in raw_messages if isinstance(m, dict)]
     messages.sort(key=lambda m: (m["time"]["created"] is None, m["time"]["created"] or 0))
@@ -643,6 +665,11 @@ def extract_session(path: str | os.PathLike[str]) -> dict[str, Any]:
             turn = by_id.get(occurrence["id"])
             if turn is not None and "repeated_call" not in turn["flags"]:
                 turn["flags"].append("repeated_call")
+
+    # Validator runs come before hotspots because ``validator_stuck`` is one of
+    # the hotspot triggers.
+    annotate_validators(facts, pattern=validator_pattern)
+    annotate_hotspots(facts, markers=markers)
     return facts
 
 
@@ -713,19 +740,30 @@ def aggregate(facts: dict[str, Any]) -> dict[str, Any]:
                 gaps.append({"turn": turn["index"], "id": turn["id"], "gap_ms": gap})
 
     total_duration = sum(d for d in durations if d)
-    tool_calls = sum(len(t.get("tool_calls") or []) for t in turns)
-    tool_errors = sum(
-        1
-        for t in turns
-        for c in (t.get("tool_calls") or [])
-        if _tool_exit_error(c)
+    calls = [
+        call
+        for turn in turns
+        for call in (turn.get("tool_calls") or [])
+    ]
+    tool_calls = len(calls)
+    tool_errors = sum(1 for call in calls if _tool_exit_error(call))
+    tool_payloads_truncated = sum(1 for call in calls if call.get("truncated"))
+    tool_errors_status = (
+        "unknown_truncated"
+        if tool_payloads_truncated and not tool_errors
+        else "known"
     )
     truncated = [t["index"] for t in turns if not t["content_complete"]]
 
     signatures: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    repeated_unattributed = 0
     for turn in turns:
         for call in turn.get("tool_calls") or []:
-            signatures[_call_signature(call)].append({"turn": turn["index"], "id": turn["id"]})
+            signature = _call_signature(call)
+            if signature is None:
+                repeated_unattributed += 1
+                continue
+            signatures[signature].append({"turn": turn["index"], "id": turn["id"]})
     repeated = [
         {"signature": signature, "count": len(rows), "occurrences": rows}
         for signature, rows in signatures.items()
@@ -749,6 +787,9 @@ def aggregate(facts: dict[str, Any]) -> dict[str, Any]:
         "finish_counts": finish_counts,
         "tool_calls": tool_calls,
         "tool_errors": tool_errors,
+        "tool_payloads_truncated": tool_payloads_truncated,
+        "tool_errors_status": tool_errors_status,
+        "repeated_unattributed": repeated_unattributed,
         "truncated_turns": truncated,
         "top_by_context": top(lambda t: t["context_tokens"]),
         "top_by_reasoning": top(lambda t: t["tokens"]["reasoning"]),
@@ -818,8 +859,14 @@ def render_trace(
     summaries: dict[str, dict[str, Any]] | None = None,
     *,
     notable_only: bool = False,
+    markers: Iterable[str] | None = None,
+    include_hotspots: bool = True,
+    include_validators: bool = True,
 ) -> str:
     summaries = summaries or {}
+    if "validator_runs" not in facts:
+        annotate_validators(facts)
+    ensure_hotspots(facts, markers=markers)
     meta = facts["meta"]
     agg = facts["aggregates"]
     totals = facts["totals"]
@@ -834,6 +881,15 @@ def render_trace(
         f"- Model: {model.get('provider') or '?'}/{model.get('id') or '?'}"
         f"{('/' + model['variant']) if model.get('variant') else ''}"
     )
+    outcome = facts.get("outcome")
+    if outcome:
+        exit_code = outcome.get("exit_code")
+        lines.append(
+            f"- Outcome check: **{outcome.get('status') or '?'}**"
+            + (f" (exit {exit_code})" if exit_code is not None else "")
+            + (f" in {_fmt_ms(outcome.get('duration_ms'))}" if outcome.get("duration_ms") is not None else "")
+            + (f" — `{outcome.get('artifact')}`" if outcome.get("artifact") else "")
+        )
     lines.append(
         f"- Wall time: {_fmt_ms(meta.get('wall_ms'))} | "
         f"turns: {meta['assistant_turns']} | "
@@ -849,6 +905,16 @@ def render_trace(
         lines.append("> **DEGRADED SOURCE.** " + " ".join(meta.get("notes", [])))
     if agg.get("tool_errors"):
         lines.append(f"- Tool errors (from tool status): {agg['tool_errors']}")
+    elif agg.get("tool_errors_status") == "unknown_truncated":
+        lines.append(
+            f"- Tool errors: unknown ({agg.get('tool_payloads_truncated', 0)} "
+            f"of {agg.get('tool_calls', 0)} tool payloads truncated)"
+        )
+    if agg.get("repeated_unattributed"):
+        lines.append(
+            f"- Unattributed calls: {agg['repeated_unattributed']} "
+            "(unknown tool name or truncated payload; excluded from repeat analysis)"
+        )
     if agg.get("large_gaps"):
         gaps = ", ".join(f"T{g['turn']}={_fmt_ms(g['gap_ms'])}" for g in agg["large_gaps"])
         lines.append(f"- Large inter-turn gaps: {gaps}")
@@ -874,6 +940,20 @@ def render_trace(
         for row in agg["repeated_tool_calls"][:5]:
             where = ", ".join(f"T{o['turn']}" for o in row["occurrences"])
             lines.append(f"  - x{row['count']} {_cell(row['signature'], 120)} ({where})")
+
+    if include_hotspots:
+        hotspot_text = render_hotspots(facts, markers=markers)
+        if hotspot_text:
+            lines.append("")
+            lines.append(hotspot_text)
+
+    if include_validators:
+        validator_text = render_validator_grid(
+            (facts.get("aggregates") or {}).get("validator") or {}
+        )
+        if validator_text:
+            lines.append("")
+            lines.append(validator_text)
 
     lines.append("")
     lines.append("## Turns")
@@ -917,7 +997,20 @@ def render_trace(
             t
             for t in facts["turns"]
             if t is facts["turns"][-1]
-            or any(f in (t.get("flags") or []) for f in ("tool_error", "content_truncated", "final_step", "zero_output"))
+            or any(
+                f in (t.get("flags") or [])
+                for f in (
+                    "tool_error",
+                    "content_truncated",
+                    "final_step",
+                    "zero_output",
+                    "status_unverified",
+                    "claim_vs_outcome",
+                    "validator_fail",
+                    "validator_stuck",
+                    "hotspot",
+                )
+            )
             or (summaries.get(t["id"]) or {}).get("mismatch") in ("clear", "possible")
             or (summaries.get(t["id"]) or {}).get("verification") == "assumed"
         ]
@@ -955,7 +1048,10 @@ def render_trace(
         lines.append("- " + _summary_line(summary))
         anchors = summary.get("anchors") or []
         if anchors:
-            lines.append("- anchors: " + " | ".join(_one_line(a, 160) for a in anchors[:3]))
+            # Only render anchors that exist verbatim in the visible turn.
+            anchors = filter_anchors(anchors, turn)
+            if anchors:
+                lines.append("- anchors: " + " | ".join(_one_line(a, 160) for a in anchors[:3]))
 
     return "\n".join(lines).rstrip() + "\n"
 

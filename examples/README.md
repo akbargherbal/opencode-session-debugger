@@ -21,19 +21,24 @@ python3 ../skill/scripts/session_debug.py prepare synthetic_abc_session.json \
 cat /tmp/session-debugger-example/example.trace.md
 ```
 
-## Full run (needs DEEPSEEK_API_KEY)
+## Full run (free defaults)
 
 ```sh
 ../bin/debug-session synthetic_abc_session.json \
   --skill abc-score-writer \
   --out /tmp/session-debugger-example \
   --analyze \
+  --artifact artifacts/final.abc \
+  --check "python abc-score-writer/scripts/validate.py --score {artifact}" \
   --expected expected_faults.json
 ```
 
-Expected result: 7 findings and recall 7/7 on the default model. The
-`--effort low` variant is cheaper and may miss one finding, which is why it is
-only a smoke test.
+Expected result: recall 7/7 in the default strict `finding` mode on the default
+model, and the final turn flagged `claim_vs_outcome` because the checker exits
+1. The `--effort low` variant is cheaper and may miss one finding, which is why
+it is only a smoke test.
+
+`validate --match-mode legacy` reproduces the old v1.0.0 recall score.
 
 The fixture's `scripts/validate.py` is a small stand-in that scripts the
 section-C mismatch so the transcript stays short. A careful analyzer may

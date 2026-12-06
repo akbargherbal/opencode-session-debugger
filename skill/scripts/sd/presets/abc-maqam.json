@@ -1,0 +1,9 @@
+{
+  "name": "abc-maqam",
+  "description": "Validate an ABC score with the bundled ABC fixture validator. The maqam value is passed through for skills that accept it.",
+  "command": "python {package}/examples/abc-score-writer/scripts/validate.py --score {artifact}",
+  "placeholders": {
+    "artifact": "path to the final .abc deliverable",
+    "maqam": "optional maqam name (kurd, hijaz, ajam, nahawand)"
+  }
+}
