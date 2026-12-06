@@ -165,6 +165,10 @@ or pass `--config config.json`:
 }
 ```
 
+Inside OpenCode you are the strong tier, so set `cheap` only and omit
+`strong`; it is only used by the optional `--analyze` batch pass.
+`config.json.example` is the minimal in-OpenCode form.
+
 Resolution order per tier: CLI flag → config → built-in default. Ids are
 `provider/model`. Append `#variant` to pick a reasoning variant that OpenCode
 advertises for the model (for example `opencode/deepseek-v4.1-flash-free#low`),
