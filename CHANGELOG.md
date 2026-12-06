@@ -8,7 +8,7 @@ All notable changes to Session Debugger are documented here.
 
 - **Per-project tiers.** `.session-debugger.json` accepts
   `models.cheap` / `models.strong` (string or `{"model": ...}`). Resolution is
-  CLI flag → config → built-in default.
+  CLI flag → config → built-in default. See `config.json.example`.
 - **Catalog validation.** Tiers are checked against OpenCode's live catalog
   (`opencode api GET /api/model`, cached for ten minutes, `opencode models`
   fallback), which reflects the free `opencode/*` models and providers with

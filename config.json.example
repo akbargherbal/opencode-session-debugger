@@ -1,0 +1,6 @@
+{
+  "models": {
+    "cheap": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+    "strong": "opencode/deepseek-v4.1-flash-free#low"
+  }
+}

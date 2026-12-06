@@ -151,7 +151,9 @@ Caveats:
 ## Per-project model config
 
 Pin the two tiers in `.session-debugger.json` (in the project root, or point at
-it with `--config FILE`):
+it with `--config FILE`). A ready-made example lives in
+[`config.json.example`](config.json.example); copy it to `.session-debugger.json`
+or pass `--config config.json`:
 
 ```json
 {
