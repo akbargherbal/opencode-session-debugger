@@ -46,7 +46,21 @@ Other:
   --no-summaries          Deterministic trace only; no LLM calls.
   --allow-degraded        Summarize a truncated export (low confidence).
   --no-drill              Disable the single capped drill-down pass.
+  --no-repair             Disable the one evidence-repair retry on --analyze.
   --expected FILE         After --analyze, score recall against known faults.
+
+Final-artifact check (optional):
+  --artifact PATH         Deliverable to check. Use 'auto' for the last write/edit path.
+  --check CMD             Checker command; {artifact} is replaced with the path.
+  --check-timeout SEC     Checker timeout. Default: 60
+  --check-cwd DIR         Working directory for the checker.
+  --check-preset NAME     Data-driven preset from sd/presets/ (for example abc-maqam).
+  --maqam NAME            Optional maqam value for presets that use {maqam}.
+  --config FILE           Load defaults from a JSON config file.
+
+Analysis controls:
+  --markers-file FILE     Override hotspot window markers.
+  --validator-pattern RE  Regex for validator tool calls. Default: validate|check|lint|verify
   -h, --help              Show this help.
 
 Examples:
@@ -75,6 +89,16 @@ LIMIT=""
 MAX_TOKENS="12000"
 EXPECTED=""
 ALLOW_DEGRADED=0
+NO_REPAIR=0
+MARKERS_FILE=""
+VALIDATOR_PATTERN=""
+ARTIFACT=""
+CHECK=""
+CHECK_TIMEOUT=""
+CHECK_CWD=""
+CHECK_PRESET=""
+MAQAM=""
+CONFIG=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -92,6 +116,16 @@ while [[ $# -gt 0 ]]; do
     --limit)           LIMIT="${2:?--limit needs a number}"; shift 2 ;;
     --max-tokens)      MAX_TOKENS="${2:?--max-tokens needs a number}"; shift 2 ;;
     --expected)        EXPECTED="${2:?--expected needs a path}"; shift 2 ;;
+    --no-repair)       NO_REPAIR=1; shift ;;
+    --markers-file)    MARKERS_FILE="${2:?--markers-file needs a path}"; shift 2 ;;
+    --validator-pattern) VALIDATOR_PATTERN="${2:?--validator-pattern needs a regex}"; shift 2 ;;
+    --artifact)        ARTIFACT="${2:?--artifact needs a path}"; shift 2 ;;
+    --check)           CHECK="${2:?--check needs a command}"; shift 2 ;;
+    --check-timeout)   CHECK_TIMEOUT="${2:?--check-timeout needs seconds}"; shift 2 ;;
+    --check-cwd)       CHECK_CWD="${2:?--check-cwd needs a directory}"; shift 2 ;;
+    --check-preset)    CHECK_PRESET="${2:?--check-preset needs a name}"; shift 2 ;;
+    --maqam)           MAQAM="${2:?--maqam needs a name}"; shift 2 ;;
+    --config)          CONFIG="${2:?--config needs a path}"; shift 2 ;;
     -h|--help)         usage; exit 0 ;;
     --)                shift; break ;;
     -*)                echo "unknown option: $1" >&2; echo >&2; usage >&2; exit 2 ;;
@@ -163,6 +197,15 @@ if [[ -n "$SKILL_SPEC" ]]; then
 fi
 if [[ "$NO_SUMMARIES" == 1 ]]; then PREPARE+=(--no-summaries); fi
 if [[ "$ALLOW_DEGRADED" == 1 ]]; then PREPARE+=(--allow-degraded); fi
+if [[ -n "$MARKERS_FILE" ]]; then PREPARE+=(--markers-file "$MARKERS_FILE"); fi
+if [[ -n "$VALIDATOR_PATTERN" ]]; then PREPARE+=(--validator-pattern "$VALIDATOR_PATTERN"); fi
+if [[ -n "$ARTIFACT" ]]; then PREPARE+=(--artifact "$ARTIFACT"); fi
+if [[ -n "$CHECK" ]]; then PREPARE+=(--check "$CHECK"); fi
+if [[ -n "$CHECK_TIMEOUT" ]]; then PREPARE+=(--check-timeout "$CHECK_TIMEOUT"); fi
+if [[ -n "$CHECK_CWD" ]]; then PREPARE+=(--check-cwd "$CHECK_CWD"); fi
+if [[ -n "$CHECK_PRESET" ]]; then PREPARE+=(--check-preset "$CHECK_PRESET"); fi
+if [[ -n "$MAQAM" ]]; then PREPARE+=(--maqam "$MAQAM"); fi
+if [[ -n "$CONFIG" ]]; then PREPARE+=(--config "$CONFIG"); fi
 
 "${PREPARE[@]}"
 
@@ -174,7 +217,17 @@ if [[ "$ANALYZE" == 1 ]]; then
   ANALYZE_ARGS+=(-o "$OUT_DIR/$NAME.analysis.json" --model "$ANALYSIS_MODEL" --max-tokens "$MAX_TOKENS")
   if [[ -n "$SKILL_SPEC" ]]; then ANALYZE_ARGS+=(--skill-md "$SKILL_SPEC"); fi
   if [[ "$DRILL" == 1 ]]; then ANALYZE_ARGS+=(--drill); fi
+  if [[ "$NO_REPAIR" == 1 ]]; then ANALYZE_ARGS+=(--no-repair); fi
   if [[ -n "$EFFORT" ]]; then ANALYZE_ARGS+=(--effort "$EFFORT"); fi
+  if [[ -n "$MARKERS_FILE" ]]; then ANALYZE_ARGS+=(--markers-file "$MARKERS_FILE"); fi
+  if [[ -n "$VALIDATOR_PATTERN" ]]; then ANALYZE_ARGS+=(--validator-pattern "$VALIDATOR_PATTERN"); fi
+  if [[ -n "$ARTIFACT" ]]; then ANALYZE_ARGS+=(--artifact "$ARTIFACT"); fi
+  if [[ -n "$CHECK" ]]; then ANALYZE_ARGS+=(--check "$CHECK"); fi
+  if [[ -n "$CHECK_TIMEOUT" ]]; then ANALYZE_ARGS+=(--check-timeout "$CHECK_TIMEOUT"); fi
+  if [[ -n "$CHECK_CWD" ]]; then ANALYZE_ARGS+=(--check-cwd "$CHECK_CWD"); fi
+  if [[ -n "$CHECK_PRESET" ]]; then ANALYZE_ARGS+=(--check-preset "$CHECK_PRESET"); fi
+  if [[ -n "$MAQAM" ]]; then ANALYZE_ARGS+=(--maqam "$MAQAM"); fi
+  if [[ -n "$CONFIG" ]]; then ANALYZE_ARGS+=(--config "$CONFIG"); fi
 
   "${ANALYZE_ARGS[@]}"
 

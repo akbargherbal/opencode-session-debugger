@@ -1,0 +1,3689 @@
+{
+  "meta": {
+    "file": "tests/fixtures/truncated_session.json",
+    "session_id": "truncated_session",
+    "format": "flat-export",
+    "started_at": 1796504290242,
+    "ended_at": 1796504750541,
+    "wall_ms": 460299,
+    "message_count": 61,
+    "assistant_turns": 59,
+    "user_messages": 1,
+    "user_request": "/abc-score-writer write the abc score for @seed/example_lyrics.txt",
+    "model": {
+      "id": "deepseek-v4.1-flash-free",
+      "provider": "opencode",
+      "variant": "high"
+    },
+    "agent": "build",
+    "outcome": "succeeded",
+    "degraded": true,
+    "truncated_turns": 59,
+    "visible_chars": 2596,
+    "original_chars": 447337,
+    "visible_ratio": 0.005803231121056384,
+    "source_truncated": true,
+    "notes": [
+      "59/59 assistant turns are truncated in the source (2,596/447,337 visible chars, 0.58%). Summaries built from this file are low-confidence."
+    ]
+  },
+  "totals": {
+    "input": 80312,
+    "output": 17553,
+    "reasoning": 80412,
+    "cache_read": 6178560,
+    "cache_write": 0,
+    "prompt_total": 6258872,
+    "total": 6356837,
+    "cost": 0.0
+  },
+  "turns": [
+    {
+      "index": 1,
+      "id": "msg_2480003e0001tDXDv4C3soLec4",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504290282,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 4850,
+        "output": 108,
+        "reasoning": 0,
+        "cache_read": 1152,
+        "cache_write": 0,
+        "prompt_total": 6002,
+        "total": 6110
+      },
+      "context_tokens": 6002,
+      "parts": [
+        {
+          "type": "text",
+          "truncated": true,
+          "text": "I'll load the"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 18528,
+        "total_chars": 18568,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"text\", \"text\": \"I'll load the... ",
+        "ratio": 0.002369668246445498
+      },
+      "visible_chars": 44,
+      "original_chars": 18568,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step"
+      ],
+      "snippet": "I'll load the",
+      "raw_ref": "truncated_session.json#msg_2480003e0001tDXDv4C3soLec4",
+      "status": "ok",
+      "duration_ms": 1914,
+      "gap_before_ms": 40
+    },
+    {
+      "index": 2,
+      "id": "msg_248000b5c001bO4UZhZm9pT36I",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504292196,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 4218,
+        "output": 164,
+        "reasoning": 18,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "prompt_total": 10106,
+        "total": 10288
+      },
+      "context_tokens": 10106,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Let me r"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 13136,
+        "total_chars": 13176,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Let me r... ",
+        "ratio": 0.003339404978749241
+      },
+      "visible_chars": 44,
+      "original_chars": 13176,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Let me r",
+      "raw_ref": "truncated_session.json#msg_248000b5c001bO4UZhZm9pT36I",
+      "status": "ok",
+      "duration_ms": 2603,
+      "gap_before_ms": 1914
+    },
+    {
+      "index": 3,
+      "id": "msg_248001581001J7gKZmYwRdePOB",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504294799,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 13087,
+        "output": 165,
+        "reasoning": 53,
+        "cache_read": 1152,
+        "cache_write": 0,
+        "prompt_total": 14239,
+        "total": 14457
+      },
+      "context_tokens": 14239,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Let me r"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 13085,
+        "total_chars": 13125,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Let me r... ",
+        "ratio": 0.003352380952380952
+      },
+      "visible_chars": 44,
+      "original_chars": 13125,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Let me r",
+      "raw_ref": "truncated_session.json#msg_248001581001J7gKZmYwRdePOB",
+      "status": "ok",
+      "duration_ms": 1200,
+      "gap_before_ms": 2603
+    },
+    {
+      "index": 4,
+      "id": "msg_248001a37001Za660Iw9RLjPjm",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504295999,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 3799,
+        "output": 188,
+        "reasoning": 26,
+        "cache_read": 14336,
+        "cache_write": 0,
+        "prompt_total": 18135,
+        "total": 18349
+      },
+      "context_tokens": 18135,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Need abc"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 10915,
+        "total_chars": 10955,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Need abc... ",
+        "ratio": 0.004016430853491557
+      },
+      "visible_chars": 44,
+      "original_chars": 10955,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Need abc",
+      "raw_ref": "truncated_session.json#msg_248001a37001Za660Iw9RLjPjm",
+      "status": "ok",
+      "duration_ms": 9696,
+      "gap_before_ms": 1200
+    },
+    {
+      "index": 5,
+      "id": "msg_2480040160016rFFWeCo4R0ZPQ",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504305695,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 2004,
+        "output": 97,
+        "reasoning": 14,
+        "cache_read": 18304,
+        "cache_write": 0,
+        "prompt_total": 20308,
+        "total": 20419
+      },
+      "context_tokens": 20308,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Intake g"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 7327,
+        "total_chars": 7367,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Intake g... ",
+        "ratio": 0.005972580426225058
+      },
+      "visible_chars": 44,
+      "original_chars": 7367,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Intake g",
+      "raw_ref": "truncated_session.json#msg_2480040160016rFFWeCo4R0ZPQ",
+      "status": "ok",
+      "duration_ms": 821,
+      "gap_before_ms": 9696
+    },
+    {
+      "index": 6,
+      "id": "msg_24800434a0014kFfgsPDKqKEqi",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504306516,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 2941,
+        "output": 59,
+        "reasoning": 660,
+        "cache_read": 20352,
+        "cache_write": 0,
+        "prompt_total": 23293,
+        "total": 24012
+      },
+      "context_tokens": 23293,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Skeleton"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 18221,
+        "total_chars": 18261,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Skeleton... ",
+        "ratio": 0.00240950659876239
+      },
+      "visible_chars": 44,
+      "original_chars": 18261,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Skeleton",
+      "raw_ref": "truncated_session.json#msg_24800434a0014kFfgsPDKqKEqi",
+      "status": "ok",
+      "duration_ms": 3828,
+      "gap_before_ms": 821
+    },
+    {
+      "index": 7,
+      "id": "msg_24800523d001PnAbwWWNq9BnMk",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504310344,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 4289,
+        "output": 172,
+        "reasoning": 2052,
+        "cache_read": 23936,
+        "cache_write": 0,
+        "prompt_total": 28225,
+        "total": 30449
+      },
+      "context_tokens": 28225,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Importan"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 15612,
+        "total_chars": 15652,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Importan... ",
+        "ratio": 0.002811142346026067
+      },
+      "visible_chars": 44,
+      "original_chars": 15652,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Importan",
+      "raw_ref": "truncated_session.json#msg_24800523d001PnAbwWWNq9BnMk",
+      "status": "ok",
+      "duration_ms": 11244,
+      "gap_before_ms": 3828
+    },
+    {
+      "index": 8,
+      "id": "msg_248007e2c0013TNGewxXoD4r7A",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504321588,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 1591,
+        "output": 91,
+        "reasoning": 14,
+        "cache_read": 30336,
+        "cache_write": 0,
+        "prompt_total": 31927,
+        "total": 32032
+      },
+      "context_tokens": 31927,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Let me v"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 12157,
+        "total_chars": 12197,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Let me v... ",
+        "ratio": 0.0036074444535541526
+      },
+      "visible_chars": 44,
+      "original_chars": 12197,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Let me v",
+      "raw_ref": "truncated_session.json#msg_248007e2c0013TNGewxXoD4r7A",
+      "status": "ok",
+      "duration_ms": 784,
+      "gap_before_ms": 11244
+    },
+    {
+      "index": 9,
+      "id": "msg_24800813c0010BvWN4hLTtPKFt",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504322372,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 2607,
+        "output": 57,
+        "reasoning": 897,
+        "cache_read": 32000,
+        "cache_write": 0,
+        "prompt_total": 34607,
+        "total": 35561
+      },
+      "context_tokens": 34607,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Both voc"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 15011,
+        "total_chars": 15051,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Both voc... ",
+        "ratio": 0.0029233937944322637
+      },
+      "visible_chars": 44,
+      "original_chars": 15051,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Both voc",
+      "raw_ref": "truncated_session.json#msg_24800813c0010BvWN4hLTtPKFt",
+      "status": "ok",
+      "duration_ms": 5404,
+      "gap_before_ms": 784
+    },
+    {
+      "index": 10,
+      "id": "msg_248009657001ChwVf93LvXf7br",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504327776,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 3469,
+        "output": 93,
+        "reasoning": 24190,
+        "cache_read": 35456,
+        "cache_write": 0,
+        "prompt_total": 38925,
+        "total": 63208
+      },
+      "context_tokens": 38925,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "rest_rat"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 70142,
+        "total_chars": 70182,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"rest_rat... ",
+        "ratio": 0.0006269413809808782
+      },
+      "visible_chars": 44,
+      "original_chars": 70182,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "rest_rat",
+      "raw_ref": "truncated_session.json#msg_248009657001ChwVf93LvXf7br",
+      "status": "ok",
+      "duration_ms": 116821,
+      "gap_before_ms": 5404
+    },
+    {
+      "index": 11,
+      "id": "msg_248025eaa001AvxlrpXr0PChcr",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504444597,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 1230,
+        "output": 189,
+        "reasoning": 43,
+        "cache_read": 63104,
+        "cache_write": 0,
+        "prompt_total": 64334,
+        "total": 64566
+      },
+      "context_tokens": 64334,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Good: ch"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 1815,
+        "total_chars": 1855,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Good: ch... ",
+        "ratio": 0.02371967654986523
+      },
+      "visible_chars": 44,
+      "original_chars": 1855,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Good: ch",
+      "raw_ref": "truncated_session.json#msg_248025eaa001AvxlrpXr0PChcr",
+      "status": "ok",
+      "duration_ms": 1563,
+      "gap_before_ms": 116821
+    },
+    {
+      "index": 12,
+      "id": "msg_2480264bf001tM1UUiD84F2SRY",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504446160,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 326,
+        "output": 5021,
+        "reasoning": 7875,
+        "cache_read": 64512,
+        "cache_write": 0,
+        "prompt_total": 64838,
+        "total": 77734
+      },
+      "context_tokens": 64838,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Now writ"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 27049,
+        "total_chars": 27089,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Now writ... ",
+        "ratio": 0.0016242755361955037
+      },
+      "visible_chars": 44,
+      "original_chars": 27089,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Now writ",
+      "raw_ref": "truncated_session.json#msg_2480264bf001tM1UUiD84F2SRY",
+      "status": "ok",
+      "duration_ms": 42543,
+      "gap_before_ms": 1563
+    },
+    {
+      "index": 13,
+      "id": "msg_248030af30018lcS9cHJQYOTG0",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504488703,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 5052,
+        "output": 306,
+        "reasoning": 16,
+        "cache_read": 72704,
+        "cache_write": 0,
+        "prompt_total": 77756,
+        "total": 78078
+      },
+      "context_tokens": 77756,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Now run"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 4574,
+        "total_chars": 4614,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Now run ... ",
+        "ratio": 0.00953619419159081
+      },
+      "visible_chars": 44,
+      "original_chars": 4614,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Now run",
+      "raw_ref": "truncated_session.json#msg_248030af30018lcS9cHJQYOTG0",
+      "status": "ok",
+      "duration_ms": 1924,
+      "gap_before_ms": 42543
+    },
+    {
+      "index": 14,
+      "id": "msg_24803127c001uMKGpNwu4hm2pW",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504490627,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 1623,
+        "output": 917,
+        "reasoning": 5098,
+        "cache_read": 77952,
+        "cache_write": 0,
+        "prompt_total": 79575,
+        "total": 85590
+      },
+      "context_tokens": 79575,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The grou"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 15529,
+        "total_chars": 15569,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The grou... ",
+        "ratio": 0.0028261288457832874
+      },
+      "visible_chars": 44,
+      "original_chars": 15569,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The grou",
+      "raw_ref": "truncated_session.json#msg_24803127c001uMKGpNwu4hm2pW",
+      "status": "ok",
+      "duration_ms": 23662,
+      "gap_before_ms": 1924
+    },
+    {
+      "index": 15,
+      "id": "msg_248036ee500107wvlXOrXMtoII",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504514289,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 1156,
+        "output": 80,
+        "reasoning": 32,
+        "cache_read": 84608,
+        "cache_write": 0,
+        "prompt_total": 85764,
+        "total": 85876
+      },
+      "context_tokens": 85764,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The mult"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 2493,
+        "total_chars": 2533,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The mult... ",
+        "ratio": 0.017370706671930518
+      },
+      "visible_chars": 44,
+      "original_chars": 2533,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The mult",
+      "raw_ref": "truncated_session.json#msg_248036ee500107wvlXOrXMtoII",
+      "status": "ok",
+      "duration_ms": 992,
+      "gap_before_ms": 23662
+    },
+    {
+      "index": 16,
+      "id": "msg_2480372ca001Nhxr7OQdyOmsIt",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504515281,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 968,
+        "output": 316,
+        "reasoning": 220,
+        "cache_read": 85760,
+        "cache_write": 0,
+        "prompt_total": 86728,
+        "total": 87264
+      },
+      "context_tokens": 86728,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Good, mo"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 2682,
+        "total_chars": 2722,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Good, mo... ",
+        "ratio": 0.016164584864070537
+      },
+      "visible_chars": 44,
+      "original_chars": 2722,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Good, mo",
+      "raw_ref": "truncated_session.json#msg_2480372ca001Nhxr7OQdyOmsIt",
+      "status": "ok",
+      "duration_ms": 2714,
+      "gap_before_ms": 992
+    },
+    {
+      "index": 17,
+      "id": "msg_248037d63001jBzZOfDRkTNR2Y",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504517995,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 362,
+        "output": 268,
+        "reasoning": 0,
+        "cache_read": 87168,
+        "cache_write": 0,
+        "prompt_total": 87530,
+        "total": 87798
+      },
+      "context_tokens": 87530,
+      "parts": [
+        {
+          "type": "tool",
+          "truncated": true
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 2385,
+        "total_chars": 2425,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"tool\", \"id\": \"call-e76c535f-1... ",
+        "ratio": 0.018144329896907216
+      },
+      "visible_chars": 44,
+      "original_chars": 2425,
+      "tool_calls": [
+        {
+          "call_id": null,
+          "name": null,
+          "status": null,
+          "title": null,
+          "truncated": true,
+          "input": null,
+          "output": null,
+          "metadata": null
+        }
+      ],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "tool_payload_truncated"
+      ],
+      "snippet": "part: tool",
+      "raw_ref": "truncated_session.json#msg_248037d63001jBzZOfDRkTNR2Y",
+      "status": "ok",
+      "duration_ms": 1311,
+      "gap_before_ms": 2714
+    },
+    {
+      "index": 18,
+      "id": "msg_24803827d001PGl3Gq7alYRpQF",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504519306,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 159,
+        "output": 302,
+        "reasoning": 49,
+        "cache_read": 87680,
+        "cache_write": 0,
+        "prompt_total": 87839,
+        "total": 88190
+      },
+      "context_tokens": 87839,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Now outr"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 1608,
+        "total_chars": 1648,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Now outr... ",
+        "ratio": 0.02669902912621359
+      },
+      "visible_chars": 44,
+      "original_chars": 1648,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Now outr",
+      "raw_ref": "truncated_session.json#msg_24803827d001PGl3Gq7alYRpQF",
+      "status": "ok",
+      "duration_ms": 1825,
+      "gap_before_ms": 1311
+    },
+    {
+      "index": 19,
+      "id": "msg_2480389a1001go4rqVshH5Vjd8",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504521131,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 219,
+        "output": 124,
+        "reasoning": 0,
+        "cache_read": 88064,
+        "cache_write": 0,
+        "prompt_total": 88283,
+        "total": 88407
+      },
+      "context_tokens": 88283,
+      "parts": [
+        {
+          "type": "tool",
+          "truncated": true
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 1153,
+        "total_chars": 1193,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"tool\", \"id\": \"call-851efa0e-4... ",
+        "ratio": 0.036881810561609385
+      },
+      "visible_chars": 44,
+      "original_chars": 1193,
+      "tool_calls": [
+        {
+          "call_id": null,
+          "name": null,
+          "status": null,
+          "title": null,
+          "truncated": true,
+          "input": null,
+          "output": null,
+          "metadata": null
+        }
+      ],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "tool_payload_truncated",
+        "repeated_call"
+      ],
+      "snippet": "part: tool",
+      "raw_ref": "truncated_session.json#msg_2480389a1001go4rqVshH5Vjd8",
+      "status": "ok",
+      "duration_ms": 918,
+      "gap_before_ms": 1825
+    },
+    {
+      "index": 20,
+      "id": "msg_248038d39001FOh9VmsFiThkF2",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504522049,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 109,
+        "output": 334,
+        "reasoning": 0,
+        "cache_read": 88320,
+        "cache_write": 0,
+        "prompt_total": 88429,
+        "total": 88763
+      },
+      "context_tokens": 88429,
+      "parts": [
+        {
+          "type": "tool",
+          "truncated": true
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 1402,
+        "total_chars": 1442,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"tool\", \"id\": \"call-bbf96c18-a... ",
+        "ratio": 0.030513176144244106
+      },
+      "visible_chars": 44,
+      "original_chars": 1442,
+      "tool_calls": [
+        {
+          "call_id": null,
+          "name": null,
+          "status": null,
+          "title": null,
+          "truncated": true,
+          "input": null,
+          "output": null,
+          "metadata": null
+        }
+      ],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "tool_payload_truncated",
+        "repeated_call"
+      ],
+      "snippet": "part: tool",
+      "raw_ref": "truncated_session.json#msg_248038d39001FOh9VmsFiThkF2",
+      "status": "ok",
+      "duration_ms": 2015,
+      "gap_before_ms": 918
+    },
+    {
+      "index": 21,
+      "id": "msg_248039517001IFnnkJSbSGd3gn",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504524064,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 118,
+        "output": 93,
+        "reasoning": 15,
+        "cache_read": 88704,
+        "cache_write": 0,
+        "prompt_total": 88822,
+        "total": 88930
+      },
+      "context_tokens": 88822,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "author_f"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 935,
+        "total_chars": 975,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"author_f... ",
+        "ratio": 0.04512820512820513
+      },
+      "visible_chars": 44,
+      "original_chars": 975,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "author_f",
+      "raw_ref": "truncated_session.json#msg_248039517001IFnnkJSbSGd3gn",
+      "status": "ok",
+      "duration_ms": 1235,
+      "gap_before_ms": 2015
+    },
+    {
+      "index": 22,
+      "id": "msg_2480399ea001gWKkKaQhBWcWR2",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504525299,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 182,
+        "output": 168,
+        "reasoning": 501,
+        "cache_read": 88832,
+        "cache_write": 0,
+        "prompt_total": 89014,
+        "total": 89683
+      },
+      "context_tokens": 89014,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Check OK"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 7851,
+        "total_chars": 7891,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Check OK... ",
+        "ratio": 0.005575972627043467
+      },
+      "visible_chars": 44,
+      "original_chars": 7891,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Check OK",
+      "raw_ref": "truncated_session.json#msg_2480399ea001gWKkKaQhBWcWR2",
+      "status": "ok",
+      "duration_ms": 4304,
+      "gap_before_ms": 1235
+    },
+    {
+      "index": 23,
+      "id": "msg_24803aabd001BjnTbdHHrQhdGq",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504529603,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 2662,
+        "output": 125,
+        "reasoning": 5329,
+        "cache_read": 89600,
+        "cache_write": 0,
+        "prompt_total": 92262,
+        "total": 97716
+      },
+      "context_tokens": 92262,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Good: ha"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 21172,
+        "total_chars": 21212,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Good: ha... ",
+        "ratio": 0.002074297567414671
+      },
+      "visible_chars": 44,
+      "original_chars": 21212,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Good: ha",
+      "raw_ref": "truncated_session.json#msg_24803aabd001BjnTbdHHrQhdGq",
+      "status": "ok",
+      "duration_ms": 26360,
+      "gap_before_ms": 4304
+    },
+    {
+      "index": 24,
+      "id": "msg_2480411b00011oT1D6IYABhaq5",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504555963,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 2021,
+        "output": 131,
+        "reasoning": 14044,
+        "cache_read": 97664,
+        "cache_write": 0,
+        "prompt_total": 99685,
+        "total": 113860
+      },
+      "context_tokens": 99685,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Now let"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 29544,
+        "total_chars": 29584,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Now let ... ",
+        "ratio": 0.0014872904272579773
+      },
+      "visible_chars": 44,
+      "original_chars": 29584,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Now let",
+      "raw_ref": "truncated_session.json#msg_2480411b00011oT1D6IYABhaq5",
+      "status": "ok",
+      "duration_ms": 52264,
+      "gap_before_ms": 26360
+    },
+    {
+      "index": 25,
+      "id": "msg_24804dddc001IS2dSV9j25W1W5",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504608227,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 654,
+        "output": 2106,
+        "reasoning": 4469,
+        "cache_read": 113792,
+        "cache_write": 0,
+        "prompt_total": 114446,
+        "total": 121021
+      },
+      "context_tokens": 114446,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "No melis"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 14266,
+        "total_chars": 14306,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"No melis... ",
+        "ratio": 0.003075632601705578
+      },
+      "visible_chars": 44,
+      "original_chars": 14306,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "No melis",
+      "raw_ref": "truncated_session.json#msg_24804dddc001IS2dSV9j25W1W5",
+      "status": "ok",
+      "duration_ms": 23549,
+      "gap_before_ms": 52264
+    },
+    {
+      "index": 26,
+      "id": "msg_2480539ce001DtECcQtMaHtQM3",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504631776,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 2131,
+        "output": 291,
+        "reasoning": 0,
+        "cache_read": 118912,
+        "cache_write": 0,
+        "prompt_total": 121043,
+        "total": 121334
+      },
+      "context_tokens": 121043,
+      "parts": [
+        {
+          "type": "tool",
+          "truncated": true
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 1224,
+        "total_chars": 1264,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"tool\", \"id\": \"call-91e0585f-a... ",
+        "ratio": 0.03481012658227848
+      },
+      "visible_chars": 44,
+      "original_chars": 1264,
+      "tool_calls": [
+        {
+          "call_id": null,
+          "name": null,
+          "status": null,
+          "title": null,
+          "truncated": true,
+          "input": null,
+          "output": null,
+          "metadata": null
+        }
+      ],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "tool_payload_truncated",
+        "repeated_call"
+      ],
+      "snippet": "part: tool",
+      "raw_ref": "truncated_session.json#msg_2480539ce001DtECcQtMaHtQM3",
+      "status": "ok",
+      "duration_ms": 1576,
+      "gap_before_ms": 23549
+    },
+    {
+      "index": 27,
+      "id": "msg_248053ffe001DBL56vH0Cij2Km",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504633352,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 179,
+        "output": 223,
+        "reasoning": 378,
+        "cache_read": 121216,
+        "cache_write": 0,
+        "prompt_total": 121395,
+        "total": 121996
+      },
+      "context_tokens": 121395,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "verse_1."
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 3019,
+        "total_chars": 3059,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"verse_1.... ",
+        "ratio": 0.014383785550833606
+      },
+      "visible_chars": 44,
+      "original_chars": 3059,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "verse_1.",
+      "raw_ref": "truncated_session.json#msg_248053ffe001DBL56vH0Cij2Km",
+      "status": "ok",
+      "duration_ms": 2727,
+      "gap_before_ms": 1576
+    },
+    {
+      "index": 28,
+      "id": "msg_248054aa8001w7YdwWrMVAIUWK",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504636079,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 33,
+        "output": 371,
+        "reasoning": 24,
+        "cache_read": 121984,
+        "cache_write": 0,
+        "prompt_total": 122017,
+        "total": 122412
+      },
+      "context_tokens": 122017,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Oops, I"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 1854,
+        "total_chars": 1894,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Oops, I ... ",
+        "ratio": 0.023231256599788808
+      },
+      "visible_chars": 44,
+      "original_chars": 1894,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Oops, I",
+      "raw_ref": "truncated_session.json#msg_248054aa8001w7YdwWrMVAIUWK",
+      "status": "ok",
+      "duration_ms": 2660,
+      "gap_before_ms": 2727
+    },
+    {
+      "index": 29,
+      "id": "msg_24805550b001ZgSxfdGCYaz0Au",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504638739,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 134,
+        "output": 165,
+        "reasoning": 7,
+        "cache_read": 122368,
+        "cache_write": 0,
+        "prompt_total": 122502,
+        "total": 122674
+      },
+      "context_tokens": 122502,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Now comp"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 5706,
+        "total_chars": 5746,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Now comp... ",
+        "ratio": 0.007657500870170553
+      },
+      "visible_chars": 44,
+      "original_chars": 5746,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Now comp",
+      "raw_ref": "truncated_session.json#msg_24805550b001ZgSxfdGCYaz0Au",
+      "status": "ok",
+      "duration_ms": 1433,
+      "gap_before_ms": 2660
+    },
+    {
+      "index": 30,
+      "id": "msg_248055aa5001w6ROTqJIeU9HIl",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504640172,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 2517,
+        "output": 84,
+        "reasoning": 540,
+        "cache_read": 122624,
+        "cache_write": 0,
+        "prompt_total": 125141,
+        "total": 125765
+      },
+      "context_tokens": 125141,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Improvem"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 3615,
+        "total_chars": 3655,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Improvem... ",
+        "ratio": 0.012038303693570451
+      },
+      "visible_chars": 44,
+      "original_chars": 3655,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Improvem",
+      "raw_ref": "truncated_session.json#msg_248055aa5001w6ROTqJIeU9HIl",
+      "status": "ok",
+      "duration_ms": 4017,
+      "gap_before_ms": 1433
+    },
+    {
+      "index": 31,
+      "id": "msg_248056a4b001YhYe7VAPT2HaFH",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504644189,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 382,
+        "output": 92,
+        "reasoning": 0,
+        "cache_read": 125696,
+        "cache_write": 0,
+        "prompt_total": 126078,
+        "total": 126170
+      },
+      "context_tokens": 126078,
+      "parts": [
+        {
+          "type": "tool",
+          "truncated": true
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 2352,
+        "total_chars": 2392,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"tool\", \"id\": \"call-f0fda71d-a... ",
+        "ratio": 0.01839464882943144
+      },
+      "visible_chars": 44,
+      "original_chars": 2392,
+      "tool_calls": [
+        {
+          "call_id": null,
+          "name": null,
+          "status": null,
+          "title": null,
+          "truncated": true,
+          "input": null,
+          "output": null,
+          "metadata": null
+        }
+      ],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "tool_payload_truncated",
+        "repeated_call"
+      ],
+      "snippet": "part: tool",
+      "raw_ref": "truncated_session.json#msg_248056a4b001YhYe7VAPT2HaFH",
+      "status": "ok",
+      "duration_ms": 1174,
+      "gap_before_ms": 4017
+    },
+    {
+      "index": 32,
+      "id": "msg_248056ed8001pZTBQWeP87a6df",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504645363,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 645,
+        "output": 83,
+        "reasoning": 515,
+        "cache_read": 126080,
+        "cache_write": 0,
+        "prompt_total": 126725,
+        "total": 127323
+      },
+      "context_tokens": 126725,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The run"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 2464,
+        "total_chars": 2504,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The run ... ",
+        "ratio": 0.01757188498402556
+      },
+      "visible_chars": 44,
+      "original_chars": 2504,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The run",
+      "raw_ref": "truncated_session.json#msg_248056ed8001pZTBQWeP87a6df",
+      "status": "ok",
+      "duration_ms": 3586,
+      "gap_before_ms": 1174
+    },
+    {
+      "index": 33,
+      "id": "msg_248057cee001RCLnvtdb1Wotxp",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504648949,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 153,
+        "output": 470,
+        "reasoning": 2383,
+        "cache_read": 127232,
+        "cache_write": 0,
+        "prompt_total": 127385,
+        "total": 130238
+      },
+      "context_tokens": 127385,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The defa"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 11109,
+        "total_chars": 11149,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The defa... ",
+        "ratio": 0.0039465422907884115
+      },
+      "visible_chars": 44,
+      "original_chars": 11149,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The defa",
+      "raw_ref": "truncated_session.json#msg_248057cee001RCLnvtdb1Wotxp",
+      "status": "ok",
+      "duration_ms": 13627,
+      "gap_before_ms": 3586
+    },
+    {
+      "index": 34,
+      "id": "msg_24805b224001xD4B4mmHBA7TpR",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504662576,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 1052,
+        "output": 120,
+        "reasoning": 662,
+        "cache_read": 130176,
+        "cache_write": 0,
+        "prompt_total": 131228,
+        "total": 132010
+      },
+      "context_tokens": 131228,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The long"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 2859,
+        "total_chars": 2899,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The long... ",
+        "ratio": 0.015177647464642981
+      },
+      "visible_chars": 44,
+      "original_chars": 2899,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The long",
+      "raw_ref": "truncated_session.json#msg_24805b224001xD4B4mmHBA7TpR",
+      "status": "ok",
+      "duration_ms": 3866,
+      "gap_before_ms": 13627
+    },
+    {
+      "index": 35,
+      "id": "msg_24805c1430017iKfQAhfyXTmO4",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504666442,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 191,
+        "output": 213,
+        "reasoning": 0,
+        "cache_read": 131968,
+        "cache_write": 0,
+        "prompt_total": 132159,
+        "total": 132372
+      },
+      "context_tokens": 132159,
+      "parts": [
+        {
+          "type": "tool",
+          "truncated": true
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 1065,
+        "total_chars": 1105,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"tool\", \"id\": \"call-e2307a6c-7... ",
+        "ratio": 0.039819004524886875
+      },
+      "visible_chars": 44,
+      "original_chars": 1105,
+      "tool_calls": [
+        {
+          "call_id": null,
+          "name": null,
+          "status": null,
+          "title": null,
+          "truncated": true,
+          "input": null,
+          "output": null,
+          "metadata": null
+        }
+      ],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "tool_payload_truncated",
+        "repeated_call"
+      ],
+      "snippet": "part: tool",
+      "raw_ref": "truncated_session.json#msg_24805c1430017iKfQAhfyXTmO4",
+      "status": "ok",
+      "duration_ms": 1467,
+      "gap_before_ms": 3866
+    },
+    {
+      "index": 36,
+      "id": "msg_24805c6fb001sWDUQy4yYGEYDu",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504667909,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 71,
+        "output": 76,
+        "reasoning": 107,
+        "cache_read": 132352,
+        "cache_write": 0,
+        "prompt_total": 132423,
+        "total": 132606
+      },
+      "context_tokens": 132423,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The repo"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 2655,
+        "total_chars": 2695,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The repo... ",
+        "ratio": 0.0163265306122449
+      },
+      "visible_chars": 44,
+      "original_chars": 2695,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The repo",
+      "raw_ref": "truncated_session.json#msg_24805c6fb001sWDUQy4yYGEYDu",
+      "status": "ok",
+      "duration_ms": 1499,
+      "gap_before_ms": 1467
+    },
+    {
+      "index": 37,
+      "id": "msg_24805ccd9001ldHGPNiRcIGVCx",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504669408,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 663,
+        "output": 254,
+        "reasoning": 0,
+        "cache_read": 132480,
+        "cache_write": 0,
+        "prompt_total": 133143,
+        "total": 133397
+      },
+      "context_tokens": 133143,
+      "parts": [
+        {
+          "type": "tool",
+          "truncated": true
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 1210,
+        "total_chars": 1250,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"tool\", \"id\": \"call-19abf291-c... ",
+        "ratio": 0.0352
+      },
+      "visible_chars": 44,
+      "original_chars": 1250,
+      "tool_calls": [
+        {
+          "call_id": null,
+          "name": null,
+          "status": null,
+          "title": null,
+          "truncated": true,
+          "input": null,
+          "output": null,
+          "metadata": null
+        }
+      ],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "tool_payload_truncated",
+        "repeated_call"
+      ],
+      "snippet": "part: tool",
+      "raw_ref": "truncated_session.json#msg_24805ccd9001ldHGPNiRcIGVCx",
+      "status": "ok",
+      "duration_ms": 1665,
+      "gap_before_ms": 1499
+    },
+    {
+      "index": 38,
+      "id": "msg_24805d359001pA16wVQ20SMI7b",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504671073,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 85,
+        "output": 74,
+        "reasoning": 883,
+        "cache_read": 133376,
+        "cache_write": 0,
+        "prompt_total": 133461,
+        "total": 134418
+      },
+      "context_tokens": 133461,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Let me j"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 4088,
+        "total_chars": 4128,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Let me j... ",
+        "ratio": 0.01065891472868217
+      },
+      "visible_chars": 44,
+      "original_chars": 4128,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Let me j",
+      "raw_ref": "truncated_session.json#msg_24805d359001pA16wVQ20SMI7b",
+      "status": "ok",
+      "duration_ms": 4298,
+      "gap_before_ms": 1665
+    },
+    {
+      "index": 39,
+      "id": "msg_24805e424001ISyfSkpHswWW0a",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504675371,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 390,
+        "output": 91,
+        "reasoning": 0,
+        "cache_read": 134400,
+        "cache_write": 0,
+        "prompt_total": 134790,
+        "total": 134881
+      },
+      "context_tokens": 134790,
+      "parts": [
+        {
+          "type": "tool",
+          "truncated": true
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 2267,
+        "total_chars": 2307,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"tool\", \"id\": \"call-0431b244-7... ",
+        "ratio": 0.01907238838318162
+      },
+      "visible_chars": 44,
+      "original_chars": 2307,
+      "tool_calls": [
+        {
+          "call_id": null,
+          "name": null,
+          "status": null,
+          "title": null,
+          "truncated": true,
+          "input": null,
+          "output": null,
+          "metadata": null
+        }
+      ],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "tool_payload_truncated",
+        "repeated_call"
+      ],
+      "snippet": "part: tool",
+      "raw_ref": "truncated_session.json#msg_24805e424001ISyfSkpHswWW0a",
+      "status": "ok",
+      "duration_ms": 840,
+      "gap_before_ms": 4298
+    },
+    {
+      "index": 40,
+      "id": "msg_24805e76a001VoWKwVd0Z64OFr",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504676211,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 618,
+        "output": 336,
+        "reasoning": 331,
+        "cache_read": 134784,
+        "cache_write": 0,
+        "prompt_total": 135402,
+        "total": 136069
+      },
+      "context_tokens": 135402,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The craf"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 5200,
+        "total_chars": 5240,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The craf... ",
+        "ratio": 0.008396946564885497
+      },
+      "visible_chars": 44,
+      "original_chars": 5240,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The craf",
+      "raw_ref": "truncated_session.json#msg_24805e76a001VoWKwVd0Z64OFr",
+      "status": "ok",
+      "duration_ms": 4316,
+      "gap_before_ms": 840
+    },
+    {
+      "index": 41,
+      "id": "msg_24805f847001I38G5E9diawjdz",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504680527,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 1063,
+        "output": 591,
+        "reasoning": 1253,
+        "cache_read": 136064,
+        "cache_write": 0,
+        "prompt_total": 137127,
+        "total": 138971
+      },
+      "context_tokens": 137127,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "PHRASE l"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 7135,
+        "total_chars": 7175,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"PHRASE l... ",
+        "ratio": 0.006132404181184669
+      },
+      "visible_chars": 44,
+      "original_chars": 7175,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "PHRASE l",
+      "raw_ref": "truncated_session.json#msg_24805f847001I38G5E9diawjdz",
+      "status": "ok",
+      "duration_ms": 7574,
+      "gap_before_ms": 4316
+    },
+    {
+      "index": 42,
+      "id": "msg_2480615dc001wCkkep9zUHqrNC",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504688101,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 959,
+        "output": 117,
+        "reasoning": 381,
+        "cache_read": 138880,
+        "cache_write": 0,
+        "prompt_total": 139839,
+        "total": 140337
+      },
+      "context_tokens": 139839,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Chorus 0"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 2368,
+        "total_chars": 2408,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Chorus 0... ",
+        "ratio": 0.018272425249169437
+      },
+      "visible_chars": 44,
+      "original_chars": 2408,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Chorus 0",
+      "raw_ref": "truncated_session.json#msg_2480615dc001wCkkep9zUHqrNC",
+      "status": "ok",
+      "duration_ms": 3115,
+      "gap_before_ms": 7574
+    },
+    {
+      "index": 43,
+      "id": "msg_2480622090019KpZpCKKfXCpdy",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504691216,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 138,
+        "output": 163,
+        "reasoning": 46,
+        "cache_read": 140288,
+        "cache_write": 0,
+        "prompt_total": 140426,
+        "total": 140635
+      },
+      "context_tokens": 140426,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The repo"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 4409,
+        "total_chars": 4449,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The repo... ",
+        "ratio": 0.009889862890537199
+      },
+      "visible_chars": 44,
+      "original_chars": 4449,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The repo",
+      "raw_ref": "truncated_session.json#msg_2480622090019KpZpCKKfXCpdy",
+      "status": "ok",
+      "duration_ms": 1442,
+      "gap_before_ms": 3115
+    },
+    {
+      "index": 44,
+      "id": "msg_2480627aa001hnomceZkI3FdTf",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504692658,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 1289,
+        "output": 82,
+        "reasoning": 128,
+        "cache_read": 140544,
+        "cache_write": 0,
+        "prompt_total": 141833,
+        "total": 142043
+      },
+      "context_tokens": 141833,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "`flags`"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 1824,
+        "total_chars": 1864,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"`flags` ... ",
+        "ratio": 0.023605150214592276
+      },
+      "visible_chars": 44,
+      "original_chars": 1864,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "`flags`",
+      "raw_ref": "truncated_session.json#msg_2480627aa001hnomceZkI3FdTf",
+      "status": "ok",
+      "duration_ms": 1735,
+      "gap_before_ms": 1442
+    },
+    {
+      "index": 45,
+      "id": "msg_248062e70001qN4SWszHiVal79",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504694393,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 308,
+        "output": 92,
+        "reasoning": 0,
+        "cache_read": 141952,
+        "cache_write": 0,
+        "prompt_total": 142260,
+        "total": 142352
+      },
+      "context_tokens": 142260,
+      "parts": [
+        {
+          "type": "tool",
+          "truncated": true
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 1236,
+        "total_chars": 1276,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"tool\", \"id\": \"call-a368ada2-1... ",
+        "ratio": 0.034482758620689655
+      },
+      "visible_chars": 44,
+      "original_chars": 1276,
+      "tool_calls": [
+        {
+          "call_id": null,
+          "name": null,
+          "status": null,
+          "title": null,
+          "truncated": true,
+          "input": null,
+          "output": null,
+          "metadata": null
+        }
+      ],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "tool_payload_truncated",
+        "repeated_call"
+      ],
+      "snippet": "part: tool",
+      "raw_ref": "truncated_session.json#msg_248062e70001qN4SWszHiVal79",
+      "status": "ok",
+      "duration_ms": 1101,
+      "gap_before_ms": 1735
+    },
+    {
+      "index": 46,
+      "id": "msg_2480632ba0015uY6K2uYtkU274",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504695494,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 255,
+        "output": 92,
+        "reasoning": 53,
+        "cache_read": 142336,
+        "cache_write": 0,
+        "prompt_total": 142591,
+        "total": 142736
+      },
+      "context_tokens": 142591,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The exce"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 3767,
+        "total_chars": 3807,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The exce... ",
+        "ratio": 0.01155765694772787
+      },
+      "visible_chars": 44,
+      "original_chars": 3807,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The exce",
+      "raw_ref": "truncated_session.json#msg_2480632ba0015uY6K2uYtkU274",
+      "status": "ok",
+      "duration_ms": 1423,
+      "gap_before_ms": 1101
+    },
+    {
+      "index": 47,
+      "id": "msg_24806383a001j4VXj3j7bQXzOT",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504696917,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 869,
+        "output": 353,
+        "reasoning": 275,
+        "cache_read": 142720,
+        "cache_write": 0,
+        "prompt_total": 143589,
+        "total": 144217
+      },
+      "context_tokens": 143589,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Band fla"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 3903,
+        "total_chars": 3943,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Band fla... ",
+        "ratio": 0.011159015977681968
+      },
+      "visible_chars": 44,
+      "original_chars": 3943,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Band fla",
+      "raw_ref": "truncated_session.json#msg_24806383a001j4VXj3j7bQXzOT",
+      "status": "ok",
+      "duration_ms": 3646,
+      "gap_before_ms": 1423
+    },
+    {
+      "index": 48,
+      "id": "msg_248064686001W2733lZM1jOkh5",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504700563,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 693,
+        "output": 58,
+        "reasoning": 69,
+        "cache_read": 144128,
+        "cache_write": 0,
+        "prompt_total": 144821,
+        "total": 144948
+      },
+      "context_tokens": 144821,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Still 0."
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 2102,
+        "total_chars": 2142,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Still 0.... ",
+        "ratio": 0.02054154995331466
+      },
+      "visible_chars": 44,
+      "original_chars": 2142,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Still 0.",
+      "raw_ref": "truncated_session.json#msg_248064686001W2733lZM1jOkh5",
+      "status": "ok",
+      "duration_ms": 1441,
+      "gap_before_ms": 3646
+    },
+    {
+      "index": 49,
+      "id": "msg_248064c29001koKcrHNlRE8u5q",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504702004,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 1013,
+        "output": 74,
+        "reasoning": 296,
+        "cache_read": 144896,
+        "cache_write": 0,
+        "prompt_total": 145909,
+        "total": 146279
+      },
+      "context_tokens": 145909,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The ABC"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 3177,
+        "total_chars": 3217,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The ABC ... ",
+        "ratio": 0.013677339135840846
+      },
+      "visible_chars": 44,
+      "original_chars": 3217,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The ABC",
+      "raw_ref": "truncated_session.json#msg_248064c29001koKcrHNlRE8u5q",
+      "status": "ok",
+      "duration_ms": 2319,
+      "gap_before_ms": 1441
+    },
+    {
+      "index": 50,
+      "id": "msg_248065538001AQpKMTCjaEbONH",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504704323,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 1439,
+        "output": 203,
+        "reasoning": 1460,
+        "cache_read": 146176,
+        "cache_write": 0,
+        "prompt_total": 147615,
+        "total": 149278
+      },
+      "context_tokens": 147615,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The vali"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 7704,
+        "total_chars": 7744,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The vali... ",
+        "ratio": 0.005681818181818182
+      },
+      "visible_chars": 44,
+      "original_chars": 7744,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The vali",
+      "raw_ref": "truncated_session.json#msg_248065538001AQpKMTCjaEbONH",
+      "status": "ok",
+      "duration_ms": 9293,
+      "gap_before_ms": 2319
+    },
+    {
+      "index": 51,
+      "id": "msg_248067987001Yn9YOxw15RtSRO",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504713616,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 926,
+        "output": 61,
+        "reasoning": 1437,
+        "cache_read": 149248,
+        "cache_write": 0,
+        "prompt_total": 150174,
+        "total": 151672
+      },
+      "context_tokens": 150174,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Everythi"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 5599,
+        "total_chars": 5639,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Everythi... ",
+        "ratio": 0.007802801915233197
+      },
+      "visible_chars": 44,
+      "original_chars": 5639,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Everythi",
+      "raw_ref": "truncated_session.json#msg_248067987001Yn9YOxw15RtSRO",
+      "status": "ok",
+      "duration_ms": 8150,
+      "gap_before_ms": 9293
+    },
+    {
+      "index": 52,
+      "id": "msg_24806995f001jHUqojYDzHSRPG",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504721766,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 247,
+        "output": 140,
+        "reasoning": 418,
+        "cache_read": 151552,
+        "cache_write": 0,
+        "prompt_total": 151799,
+        "total": 152357
+      },
+      "context_tokens": 151799,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "No outpu"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 3458,
+        "total_chars": 3498,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"No outpu... ",
+        "ratio": 0.012578616352201259
+      },
+      "visible_chars": 44,
+      "original_chars": 3498,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "No outpu",
+      "raw_ref": "truncated_session.json#msg_24806995f001jHUqojYDzHSRPG",
+      "status": "ok",
+      "duration_ms": 3225,
+      "gap_before_ms": 8150
+    },
+    {
+      "index": 53,
+      "id": "msg_24806a5f40018CJU2jn4PS593R",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504724991,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 627,
+        "output": 118,
+        "reasoning": 739,
+        "cache_read": 152320,
+        "cache_write": 0,
+        "prompt_total": 152947,
+        "total": 153804
+      },
+      "context_tokens": 152947,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The intr"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 4378,
+        "total_chars": 4418,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The intr... ",
+        "ratio": 0.009959257582616569
+      },
+      "visible_chars": 44,
+      "original_chars": 4418,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The intr",
+      "raw_ref": "truncated_session.json#msg_24806a5f40018CJU2jn4PS593R",
+      "status": "ok",
+      "duration_ms": 5020,
+      "gap_before_ms": 3225
+    },
+    {
+      "index": 54,
+      "id": "msg_24806b98e001vdQtFZQM6U4qe5",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504730011,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 296,
+        "output": 175,
+        "reasoning": 343,
+        "cache_read": 153728,
+        "cache_write": 0,
+        "prompt_total": 154024,
+        "total": 154542
+      },
+      "context_tokens": 154024,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "Packaged"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 2594,
+        "total_chars": 2634,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"Packaged... ",
+        "ratio": 0.016704631738800303
+      },
+      "visible_chars": 44,
+      "original_chars": 2634,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "Packaged",
+      "raw_ref": "truncated_session.json#msg_24806b98e001vdQtFZQM6U4qe5",
+      "status": "ok",
+      "duration_ms": 3360,
+      "gap_before_ms": 5020
+    },
+    {
+      "index": 55,
+      "id": "msg_24806c6b3001SFhqhcMEZQos3M",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504733371,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 136,
+        "output": 105,
+        "reasoning": 111,
+        "cache_read": 154496,
+        "cache_write": 0,
+        "prompt_total": 154632,
+        "total": 154848
+      },
+      "context_tokens": 154632,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "All clea"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 1424,
+        "total_chars": 1464,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"All clea... ",
+        "ratio": 0.030054644808743168
+      },
+      "visible_chars": 44,
+      "original_chars": 1464,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "All clea",
+      "raw_ref": "truncated_session.json#msg_24806c6b3001SFhqhcMEZQos3M",
+      "status": "ok",
+      "duration_ms": 1820,
+      "gap_before_ms": 3360
+    },
+    {
+      "index": 56,
+      "id": "msg_24806cdd00019MkO9Qdztx2eO7",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504735191,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 316,
+        "output": 72,
+        "reasoning": 107,
+        "cache_read": 154752,
+        "cache_write": 0,
+        "prompt_total": 155068,
+        "total": 155247
+      },
+      "context_tokens": 155068,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The awk"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 926,
+        "total_chars": 966,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The awk ... ",
+        "ratio": 0.045548654244306416
+      },
+      "visible_chars": 44,
+      "original_chars": 966,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The awk",
+      "raw_ref": "truncated_session.json#msg_24806cdd00019MkO9Qdztx2eO7",
+      "status": "ok",
+      "duration_ms": 2362,
+      "gap_before_ms": 1820
+    },
+    {
+      "index": 57,
+      "id": "msg_24806d707001CiALxGa2ecRSbR",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504737553,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 142,
+        "output": 74,
+        "reasoning": 47,
+        "cache_read": 155136,
+        "cache_write": 0,
+        "prompt_total": 155278,
+        "total": 155399
+      },
+      "context_tokens": 155278,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The sect"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 1316,
+        "total_chars": 1356,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The sect... ",
+        "ratio": 0.032448377581120944
+      },
+      "visible_chars": 44,
+      "original_chars": 1356,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The sect",
+      "raw_ref": "truncated_session.json#msg_24806d707001CiALxGa2ecRSbR",
+      "status": "ok",
+      "duration_ms": 1289,
+      "gap_before_ms": 2362
+    },
+    {
+      "index": 58,
+      "id": "msg_24806dc0f001xeryQ2qIB2ZVop",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504738842,
+      "first_token": null,
+      "completed": null,
+      "finish": "tool-calls",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 436,
+        "output": 123,
+        "reasoning": 1074,
+        "cache_read": 155392,
+        "cache_write": 0,
+        "prompt_total": 155828,
+        "total": 157025
+      },
+      "context_tokens": 155828,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The seco"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 4877,
+        "total_chars": 4917,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The seco... ",
+        "ratio": 0.008948545861297539
+      },
+      "visible_chars": 44,
+      "original_chars": 4917,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "tool_step",
+        "reasoning_present"
+      ],
+      "snippet": "The seco",
+      "raw_ref": "truncated_session.json#msg_24806dc0f001xeryQ2qIB2ZVop",
+      "status": "ok",
+      "duration_ms": 6454,
+      "gap_before_ms": 1289
+    },
+    {
+      "index": 59,
+      "id": "msg_24806f549001s6oNZj404PRnKO",
+      "role": "assistant",
+      "request_index": 1,
+      "created": 1796504745296,
+      "first_token": null,
+      "completed": null,
+      "finish": "stop",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "provider": "opencode",
+        "variant": "high"
+      },
+      "tokens": {
+        "input": 220,
+        "output": 243,
+        "reasoning": 730,
+        "cache_read": 156928,
+        "cache_write": 0,
+        "prompt_total": 157148,
+        "total": 158121
+      },
+      "context_tokens": 157148,
+      "parts": [
+        {
+          "type": "reasoning",
+          "truncated": true,
+          "text": "The zip"
+        }
+      ],
+      "content_complete": false,
+      "truncation": {
+        "more_chars": 3501,
+        "total_chars": 3541,
+        "visible_chars": 44,
+        "prefix": "[{\"type\": \"reasoning\", \"text\": \"The zip ... ",
+        "ratio": 0.012425868398757414
+      },
+      "visible_chars": 44,
+      "original_chars": 3541,
+      "tool_calls": [],
+      "tool_results": [],
+      "flags": [
+        "content_truncated",
+        "final_step",
+        "reasoning_present"
+      ],
+      "snippet": "The zip",
+      "raw_ref": "truncated_session.json#msg_24806f549001s6oNZj404PRnKO",
+      "status": "ok",
+      "duration_ms": 5245,
+      "gap_before_ms": 6454
+    }
+  ],
+  "aggregates": {
+    "wall_ms": 460299,
+    "turn_duration_sum_ms": 460259,
+    "duration_mean_ms": 7801.0,
+    "duration_p50_ms": 2660.0,
+    "duration_p90_ms": 15611.400000000029,
+    "context_start": 6002,
+    "context_peak": 157148,
+    "context_end": 157148,
+    "context_growth": 151146,
+    "output_sum": 17553,
+    "reasoning_sum": 80412,
+    "reasoning_share": 0.8208237635890369,
+    "finish_counts": {
+      "tool-calls": 58,
+      "stop": 1
+    },
+    "tool_calls": 9,
+    "tool_errors": 0,
+    "truncated_turns": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59
+    ],
+    "top_by_context": [
+      {
+        "index": 59,
+        "id": "msg_24806f549001s6oNZj404PRnKO",
+        "value": 157148,
+        "finish": "stop",
+        "snippet": "The zip"
+      },
+      {
+        "index": 58,
+        "id": "msg_24806dc0f001xeryQ2qIB2ZVop",
+        "value": 155828,
+        "finish": "tool-calls",
+        "snippet": "The seco"
+      },
+      {
+        "index": 57,
+        "id": "msg_24806d707001CiALxGa2ecRSbR",
+        "value": 155278,
+        "finish": "tool-calls",
+        "snippet": "The sect"
+      },
+      {
+        "index": 56,
+        "id": "msg_24806cdd00019MkO9Qdztx2eO7",
+        "value": 155068,
+        "finish": "tool-calls",
+        "snippet": "The awk"
+      },
+      {
+        "index": 55,
+        "id": "msg_24806c6b3001SFhqhcMEZQos3M",
+        "value": 154632,
+        "finish": "tool-calls",
+        "snippet": "All clea"
+      }
+    ],
+    "top_by_reasoning": [
+      {
+        "index": 10,
+        "id": "msg_248009657001ChwVf93LvXf7br",
+        "value": 24190,
+        "finish": "tool-calls",
+        "snippet": "rest_rat"
+      },
+      {
+        "index": 24,
+        "id": "msg_2480411b00011oT1D6IYABhaq5",
+        "value": 14044,
+        "finish": "tool-calls",
+        "snippet": "Now let"
+      },
+      {
+        "index": 12,
+        "id": "msg_2480264bf001tM1UUiD84F2SRY",
+        "value": 7875,
+        "finish": "tool-calls",
+        "snippet": "Now writ"
+      },
+      {
+        "index": 23,
+        "id": "msg_24803aabd001BjnTbdHHrQhdGq",
+        "value": 5329,
+        "finish": "tool-calls",
+        "snippet": "Good: ha"
+      },
+      {
+        "index": 14,
+        "id": "msg_24803127c001uMKGpNwu4hm2pW",
+        "value": 5098,
+        "finish": "tool-calls",
+        "snippet": "The grou"
+      }
+    ],
+    "top_by_output": [
+      {
+        "index": 12,
+        "id": "msg_2480264bf001tM1UUiD84F2SRY",
+        "value": 5021,
+        "finish": "tool-calls",
+        "snippet": "Now writ"
+      },
+      {
+        "index": 25,
+        "id": "msg_24804dddc001IS2dSV9j25W1W5",
+        "value": 2106,
+        "finish": "tool-calls",
+        "snippet": "No melis"
+      },
+      {
+        "index": 14,
+        "id": "msg_24803127c001uMKGpNwu4hm2pW",
+        "value": 917,
+        "finish": "tool-calls",
+        "snippet": "The grou"
+      },
+      {
+        "index": 41,
+        "id": "msg_24805f847001I38G5E9diawjdz",
+        "value": 591,
+        "finish": "tool-calls",
+        "snippet": "PHRASE l"
+      },
+      {
+        "index": 33,
+        "id": "msg_248057cee001RCLnvtdb1Wotxp",
+        "value": 470,
+        "finish": "tool-calls",
+        "snippet": "The defa"
+      }
+    ],
+    "top_by_duration": [
+      {
+        "index": 10,
+        "id": "msg_248009657001ChwVf93LvXf7br",
+        "value": 116821,
+        "finish": "tool-calls",
+        "snippet": "rest_rat"
+      },
+      {
+        "index": 24,
+        "id": "msg_2480411b00011oT1D6IYABhaq5",
+        "value": 52264,
+        "finish": "tool-calls",
+        "snippet": "Now let"
+      },
+      {
+        "index": 12,
+        "id": "msg_2480264bf001tM1UUiD84F2SRY",
+        "value": 42543,
+        "finish": "tool-calls",
+        "snippet": "Now writ"
+      },
+      {
+        "index": 23,
+        "id": "msg_24803aabd001BjnTbdHHrQhdGq",
+        "value": 26360,
+        "finish": "tool-calls",
+        "snippet": "Good: ha"
+      },
+      {
+        "index": 14,
+        "id": "msg_24803127c001uMKGpNwu4hm2pW",
+        "value": 23662,
+        "finish": "tool-calls",
+        "snippet": "The grou"
+      }
+    ],
+    "large_gaps": [
+      {
+        "turn": 11,
+        "id": "msg_248025eaa001AvxlrpXr0PChcr",
+        "gap_ms": 116821
+      },
+      {
+        "turn": 13,
+        "id": "msg_248030af30018lcS9cHJQYOTG0",
+        "gap_ms": 42543
+      },
+      {
+        "turn": 15,
+        "id": "msg_248036ee500107wvlXOrXMtoII",
+        "gap_ms": 23662
+      },
+      {
+        "turn": 24,
+        "id": "msg_2480411b00011oT1D6IYABhaq5",
+        "gap_ms": 26360
+      },
+      {
+        "turn": 25,
+        "id": "msg_24804dddc001IS2dSV9j25W1W5",
+        "gap_ms": 52264
+      },
+      {
+        "turn": 26,
+        "id": "msg_2480539ce001DtECcQtMaHtQM3",
+        "gap_ms": 23549
+      }
+    ],
+    "repeated_tool_calls": [
+      {
+        "signature": "?()",
+        "count": 9,
+        "occurrences": [
+          {
+            "turn": 17,
+            "id": "msg_248037d63001jBzZOfDRkTNR2Y"
+          },
+          {
+            "turn": 19,
+            "id": "msg_2480389a1001go4rqVshH5Vjd8"
+          },
+          {
+            "turn": 20,
+            "id": "msg_248038d39001FOh9VmsFiThkF2"
+          },
+          {
+            "turn": 26,
+            "id": "msg_2480539ce001DtECcQtMaHtQM3"
+          },
+          {
+            "turn": 31,
+            "id": "msg_248056a4b001YhYe7VAPT2HaFH"
+          },
+          {
+            "turn": 35,
+            "id": "msg_24805c1430017iKfQAhfyXTmO4"
+          },
+          {
+            "turn": 37,
+            "id": "msg_24805ccd9001ldHGPNiRcIGVCx"
+          },
+          {
+            "turn": 39,
+            "id": "msg_24805e424001ISyfSkpHswWW0a"
+          },
+          {
+            "turn": 45,
+            "id": "msg_248062e70001qN4SWszHiVal79"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": "ses_validator_truncated",
+  "messages": [
+    {
+      "info": {
+        "id": "msg_trunc_user",
+        "role": "user",
+        "time": {
+          "created": 1000
+        }
+      },
+      "parts": [
+        {
+          "type": "text",
+          "text": "Validate the score."
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "msg_trunc_val",
+        "role": "assistant",
+        "time": {
+          "created": 2000,
+          "completed": 3000
+        },
+        "tokens": {
+          "input": 102,
+          "output": 50,
+          "reasoning": 10,
+          "cache": {
+            "read": 100,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls",
+        "model": {
+          "id": "other-model",
+          "provider": "test"
+        }
+      },
+      "parts": [
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_msg_trunc_val",
+          "state": {
+            "status": "error",
+            "input": {
+              "command": "python validate.py --score out/score.abc"
+            },
+            "output": null,
+            "metadata": {
+              "exit": 1
+            }
+          },
+          "truncated": true
+        }
+      ]
+    }
+  ]
+}

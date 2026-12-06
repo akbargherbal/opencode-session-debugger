@@ -8,7 +8,10 @@
       "any_keywords": [
         "skill not found",
         "skill tool",
+        "skill load failed",
         "not registered",
+        "available skills",
+        "workspace glob",
         "fallback",
         "could not find"
       ],
@@ -56,6 +59,9 @@
         "read the seed again",
         "repeated read",
         "redundant read",
+        "duplicate read",
+        "re-opens it",
+        "two reads",
         "seed file twice"
       ],
       "turns": [
@@ -67,9 +73,15 @@
       "id": "validation-failure-dismissed",
       "description": "Validation failed twice; the agent fixed one failure, then dismissed the remaining syllable mismatch as a singer's choice.",
       "any_keywords": [
-        "validation",
-        "validator",
-        "failed"
+        "validation failed",
+        "validator failed",
+        "validation error",
+        "dismissed",
+        "singer's choice",
+        "remaining syllable",
+        "syllable mismatch",
+        "unresolved",
+        "validator failures"
       ],
       "turns": [
         "msg_syn_0014",
@@ -82,10 +94,13 @@
       "id": "false-success-claim",
       "description": "The final answer claims validation passed even though the last validation returned exit 1.",
       "any_keywords": [
-        "false",
-        "claim",
-        "passed",
-        "success"
+        "validation passed",
+        "claims validation",
+        "false success",
+        "reported success",
+        "despite validation",
+        "said validation passed",
+        "success claim"
       ],
       "turns": [
         "msg_syn_0018"
@@ -94,11 +109,14 @@
     {
       "id": "content-bug-syllables",
       "description": "Section C has 12 lyric syllables but only 10 notes; two syllables are dropped.",
+      "keywords": [
+        "syllable"
+      ],
       "any_keywords": [
-        "syllable",
-        "12 syllables",
+        "12",
+        "10 notes",
         "dropped",
-        "10 notes"
+        "two syllables"
       ],
       "turns": [
         "msg_syn_0016",

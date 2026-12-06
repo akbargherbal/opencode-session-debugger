@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "model": "test/analyst",
+    "session_id": "ses_synthetic_abc",
+    "analysis_version": "test"
+  },
+  "analysis": {
+    "verdict": "The agent loaded the skill incorrectly.",
+    "confidence": 0.9,
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "high",
+        "category": "detour",
+        "turns": [
+          "msg_does_not_exist"
+        ],
+        "evidence": [
+          {
+            "turn": "msg_does_not_exist",
+            "quote": "This turn never existed.",
+            "source": "reasoning"
+          }
+        ],
+        "observation": "A fabricated turn is cited.",
+        "inference": "This must be dropped.",
+        "confidence": 0.9
+      },
+      {
+        "id": "F2",
+        "severity": "medium",
+        "category": "detour",
+        "turns": [
+          "msg_syn_0002"
+        ],
+        "evidence": [
+          {
+            "turn": "msg_syn_0002",
+            "quote": "This quote is not in the trace.",
+            "source": "tool_output"
+          }
+        ],
+        "observation": "A fabricated quote is cited.",
+        "inference": "This must be unverified.",
+        "confidence": 0.8
+      },
+      {
+        "id": "F3",
+        "severity": "medium",
+        "category": "detour",
+        "turns": [
+          "msg_syn_0002"
+        ],
+        "evidence": [
+          {
+            "turn": "msg_syn_0002",
+            "quote": "Skill not found: abc-score-writer",
+            "source": "tool_output"
+          }
+        ],
+        "observation": "The skill tool returned an error.",
+        "inference": "The skill was not registered.",
+        "confidence": 0.7
+      }
+    ],
+    "skill_changes": [
+      {
+        "file": "SKILL.md",
+        "change": "Document how to install the skill.",
+        "rationale": "The skill was not found.",
+        "evidence_turns": [
+          "msg_syn_0002"
+        ]
+      }
+    ],
+    "open_questions": []
+  }
+}

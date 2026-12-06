@@ -16,11 +16,24 @@ from pathlib import Path
 from typing import Any
 
 from .core import facts_jsonl, render_trace, write_json
-from .llm import LLMError, make_client, parse_json_object
+from .evidence import (
+    has_verification,
+    turn_text_index,
+    verify_analysis,
+)
+from .hotspots import ensure_hotspots, hotspot_blocks, load_markers
+from .llm import DEFAULT_STRONG_MODEL, LLMError, make_client, parse_json_object
+from .outcome import outcome_block
+from .validators import (
+    DEFAULT_VALIDATOR_PATTERN,
+    annotate_validators,
+    render_validator_grid,
+)
 
-ANALYSIS_VERSION = "2026-12-04.1"
-DEFAULT_STRONG_MODEL = "opencode/deepseek-v4.1-flash-free"
+ANALYSIS_VERSION = "2026-12-06.1"
 MAX_TRACE_CHARS = 80_000
+MAX_HOTSPOT_CHARS = 12_000
+MAX_VALIDATOR_CHARS = 4_000
 MAX_SPEC_CHARS = 40_000
 MAX_DRILL_TURNS = 5
 MAX_DRILL_CHARS = 9_000
@@ -58,7 +71,7 @@ deviation from the skill's intended workflow, tokens spent without progress,
 goal drift, and content-level bugs.
 """
 
-ANALYSIS_INSTRUCTIONS = """Return exactly this JSON object:
+ANALYSIS_INSTRUCTIONS = """Return exactly this JSON object (analysis schema v2):
 {
   "verdict": "2-4 sentence summary of what happened and whether the skill worked",
   "confidence": 0.0,
@@ -66,8 +79,15 @@ ANALYSIS_INSTRUCTIONS = """Return exactly this JSON object:
     {
       "id": "F1",
       "severity": "high|medium|low",
-      "category": "detour|repeated_work|assumption_drift|skill_deviation|wasted_tokens|goal_drift|content_bug|other",
+      "category": "detour|repeated_work|assumption_drift|skill_deviation|wasted_tokens|goal_drift|content_bug|outcome_mismatch|other",
       "turns": ["msg_..."],
+      "evidence": [
+        {
+          "turn": "msg_...",
+          "quote": "verbatim text copied from that turn (<=200 chars)",
+          "source": "reasoning|text|tool_input|tool_output"
+        }
+      ],
       "observation": "what the trace shows, with concrete evidence",
       "inference": "why it matters / likely cause",
       "confidence": 0.0
@@ -86,6 +106,20 @@ ANALYSIS_INSTRUCTIONS = """Return exactly this JSON object:
   ],
   "open_questions": ["..."]
 }
+
+Evidence rules:
+- Every finding MUST have at least one evidence item.
+- The quote must be copied verbatim from the visible text of that turn. Do not
+  paraphrase, shorten with ellipses, or invent a quote. Keep it <=200 chars.
+- `turns` is kept for compatibility; the verifier derives it from evidence.
+- If a turn is truncated in the source, an unverifiable quote is marked
+  `unverifiable_truncated`, not treated as a hallucination.
+
+Category guidance:
+- Use `outcome_mismatch` when the authoritative outcome check fails, times out,
+  or finds the artifact missing while the agent claims success.
+- Use `repeated_work` when the same validator failure is retried without a
+  meaningful change, and `content_bug` for defects in the artifact itself.
 
 Constraints:
 - findings: at most 8.
@@ -166,8 +200,19 @@ def build_analysis_prompt(
     *,
     drill_evidence: str = "",
     allow_drills: bool = True,
+    markers: list[str] | None = None,
 ) -> str:
-    trace = render_trace(facts, summaries, notable_only=True)
+    if "validator_runs" not in facts:
+        annotate_validators(facts)
+    ensure_hotspots(facts, markers=markers)
+    trace = render_trace(
+        facts,
+        summaries,
+        notable_only=True,
+        markers=markers,
+        include_hotspots=False,
+        include_validators=False,
+    )
     if len(trace) > MAX_TRACE_CHARS:
         trace = trace[:MAX_TRACE_CHARS] + f"\n... [trace clipped at {MAX_TRACE_CHARS} chars] ..."
     instructions = ANALYSIS_INSTRUCTIONS
@@ -185,6 +230,18 @@ def build_analysis_prompt(
         "## SESSION FACTS AND AGGREGATES\n```json\n" + _aggregates_block(facts) + "\n```",
         "## MERGED TRACE\n" + trace,
     ]
+    hotspots = hotspot_blocks(facts, markers=markers, max_chars=MAX_HOTSPOT_CHARS)
+    if hotspots:
+        sections.append("## HOTSPOTS (reasoning windows)\n" + hotspots)
+    validators = render_validator_grid(
+        (facts.get("aggregates") or {}).get("validator") or {},
+        max_chars=MAX_VALIDATOR_CHARS,
+    )
+    if validators:
+        sections.append("## VALIDATOR RUNS\n" + validators)
+    outcome = outcome_block(facts)
+    if outcome:
+        sections.append("## OUTCOME CHECK\n" + outcome)
     if drill_evidence:
         sections.append("## RAW DRILL-DOWN EVIDENCE\n" + drill_evidence)
     sections.append("## OUTPUT\n" + instructions)
@@ -209,12 +266,36 @@ def validate_analysis(value: dict[str, Any]) -> dict[str, Any]:
         turns = item.get("turns") or []
         if isinstance(turns, str):
             turns = [turns]
+        evidence = []
+        raw_evidence = item.get("evidence") or []
+        if isinstance(raw_evidence, dict):
+            raw_evidence = [raw_evidence]
+        if isinstance(raw_evidence, str):
+            raw_evidence = [{"turn": raw_evidence, "quote": "", "source": ""}]
+        if isinstance(raw_evidence, list):
+            for evidence_item in raw_evidence:
+                if not isinstance(evidence_item, dict):
+                    continue
+                turn = str(evidence_item.get("turn") or evidence_item.get("turn_id") or "").strip()
+                quote = " ".join(str(evidence_item.get("quote") or "").split())[:200]
+                source = str(evidence_item.get("source") or "").strip().lower()
+                if turn:
+                    evidence.append({"turn": turn, "quote": quote, "source": source})
+        # ``turns`` remains for compatibility; when evidence exists it is
+        # derived from the union of evidence turns.
+        if evidence:
+            derived = []
+            for evidence_item in evidence:
+                if evidence_item["turn"] not in derived:
+                    derived.append(evidence_item["turn"])
+            turns = derived
         findings.append(
             {
                 "id": str(item.get("id") or f"F{i + 1}"),
                 "severity": str(item.get("severity") or "medium").lower(),
                 "category": str(item.get("category") or "other").lower(),
                 "turns": [str(t) for t in turns if str(t).strip()],
+                "evidence": evidence,
                 "observation": " ".join(str(item.get("observation") or "").split())[:2500],
                 "inference": " ".join(str(item.get("inference") or "").split())[:2500],
                 "confidence": _safe_float(item.get("confidence")),
@@ -360,7 +441,7 @@ def _call_json(
 
 def _write_partial(
     path: str | os.PathLike[str],
-    pass_number: int,
+    pass_number: int | str,
     analysis: dict[str, Any],
     llm: dict[str, Any],
 ) -> None:
@@ -368,6 +449,62 @@ def _write_partial(
     stem = target.with_suffix("")
     partial = Path(f"{stem}.pass{pass_number}.json")
     write_json(partial, {"pass": pass_number, "analysis": analysis, "llm": llm})
+
+
+def _model_id(model: Any) -> str:
+    value = str(model or "").strip().lower()
+    if "#" in value:
+        value = value.split("#", 1)[0]
+    if "/" in value:
+        value = value.split("/", 1)[1]
+    return value
+
+
+def _session_model(facts: dict[str, Any]) -> str:
+    model = (facts.get("meta") or {}).get("model") or {}
+    if not isinstance(model, dict):
+        return ""
+    provider = str(model.get("provider") or "").strip()
+    identifier = str(model.get("id") or model.get("model") or "").strip()
+    if provider and identifier:
+        return f"{provider}/{identifier}"
+    return identifier
+
+
+def is_self_analysis(model: str, facts: dict[str, Any]) -> bool:
+    """True when the analysis model and the session model are the same id."""
+    session_id = _model_id(_session_model(facts))
+    return bool(session_id and _model_id(model) == session_id)
+
+
+def _needs_evidence_repair(analysis: dict[str, Any]) -> list[dict[str, Any]]:
+    failed = []
+    for finding in analysis.get("findings") or []:
+        if not isinstance(finding, dict):
+            continue
+        if not finding.get("evidence"):
+            failed.append(finding)
+            continue
+        if finding.get("verification") in ("unverified", "partial"):
+            failed.append(finding)
+    return failed
+
+
+def _evidence_repair_prompt(prompt: str, analysis: dict[str, Any]) -> str:
+    failed = _needs_evidence_repair(analysis)
+    compact = json.dumps(failed, ensure_ascii=False, indent=2)[:12000]
+    return (
+        prompt
+        + "\n\n## EVIDENCE VERIFICATION FAILED\n"
+        + "The following findings either cite a turn that is not in the trace, "
+        + "quote text that is not present verbatim, or have no evidence item:\n"
+        + compact
+        + "\n\nReturn only the full corrected JSON object. Keep the verified "
+        + "findings unchanged. For each failed finding, either replace the "
+        + "evidence with an exact quote (<=200 chars) copied from the visible "
+        + "text of a real cited turn, or drop the finding. Do not invent a "
+        + "quote or a turn ID."
+    )
 
 
 def analyze_facts(
@@ -381,14 +518,37 @@ def analyze_facts(
     progress: Any = None,
     partial_path: str | os.PathLike[str] | None = None,
     effort: str | None = None,
+    allow_repair: bool = True,
+    markers: list[str] | None = None,
+    validator_pattern: str = DEFAULT_VALIDATOR_PATTERN,
+    outcome: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     progress = progress or (lambda message: print(message, file=sys.stderr))
+    if outcome is not None:
+        from .outcome import apply_outcome
+
+        apply_outcome(facts, outcome)
+    # Recompute with the caller's pattern so a direct ``analyze`` run is not
+    # stuck with whatever pattern produced an earlier facts file.
+    annotate_validators(facts, pattern=validator_pattern)
+    facts.pop("hotspots", None)
+    ensure_hotspots(facts, markers=markers)
     client = make_client(model)
     skill_spec = load_skill_spec(skill_path)
     passes = []
     usage_rows = []
+    index = turn_text_index(facts)
+    self_analysis = is_self_analysis(model, facts)
+    if self_analysis:
+        progress(
+            "  WARNING: analysis model equals session model "
+            f"({_session_model(facts)}); correlated blind spots likely"
+        )
 
-    prompt = build_analysis_prompt(facts, summaries, skill_spec, allow_drills=True)
+    prompt = build_analysis_prompt(
+        facts, summaries, skill_spec, allow_drills=True, markers=markers
+    )
+    last_prompt = prompt
     progress(f"  analysis pass 1 ({model}, {len(prompt):,} chars)")
     parsed, used = _call_json(
         client,
@@ -402,6 +562,7 @@ def analyze_facts(
     )
     usage_rows.extend(used)
     analysis = validate_analysis(parsed)
+    verify_analysis(analysis, facts, index)
     passes.append({"pass": 1, "analysis": analysis, "llm": used[-1]})
     if partial_path:
         _write_partial(partial_path, 1, analysis, used[-1])
@@ -415,23 +576,66 @@ def analyze_facts(
             skill_spec,
             drill_evidence=evidence,
             allow_drills=False,
+            markers=markers,
         )
+        last_prompt = prompt2
         progress(f"  analysis pass 2 (raw drill-down for {len(ids)} turns)")
-        parsed2, used2 = _call_json(
-            client,
-            model,
-            ANALYSIS_SYSTEM,
-            prompt2,
-            max_tokens=max_tokens,
-            progress=progress,
-            label="analysis-pass-2",
-            effort=effort,
+        try:
+            parsed2, used2 = _call_json(
+                client,
+                model,
+                ANALYSIS_SYSTEM,
+                prompt2,
+                max_tokens=max_tokens,
+                progress=progress,
+                label="analysis-pass-2",
+                effort=effort,
+            )
+        except LLMError as error:
+            # The drill-down is optional; never throw away a verified pass 1
+            # because the provider refused or timed out on pass 2.
+            progress(f"  analysis pass 2 failed; keeping pass 1 ({error})")
+        else:
+            usage_rows.extend(used2)
+            analysis = validate_analysis(parsed2)
+            verify_analysis(analysis, facts, index)
+            passes.append({"pass": 2, "analysis": analysis, "llm": used2[-1]})
+            if partial_path:
+                _write_partial(partial_path, 2, analysis, used2[-1])
+
+    # At most one evidence-repair retry.  It is cheap next to losing an entire
+    # analysis run because a model spliced a quote or invented a turn ID.
+    if allow_repair and _needs_evidence_repair(analysis):
+        failed = _needs_evidence_repair(analysis)
+        progress(
+            f"  evidence repair ({len(failed)} finding(s) failed verification)"
         )
-        usage_rows.extend(used2)
-        analysis = validate_analysis(parsed2)
-        passes.append({"pass": 2, "analysis": analysis, "llm": used2[-1]})
-        if partial_path:
-            _write_partial(partial_path, 2, analysis, used2[-1])
+        try:
+            parsed_repair, used_repair = _call_json(
+                client,
+                model,
+                ANALYSIS_SYSTEM,
+                _evidence_repair_prompt(last_prompt, analysis),
+                max_tokens=max_tokens,
+                progress=progress,
+                label="analysis-evidence-repair",
+                effort=effort,
+            )
+            usage_rows.extend(used_repair)
+            repaired = validate_analysis(parsed_repair)
+            verify_analysis(repaired, facts, index)
+            analysis = repaired
+            passes.append(
+                {
+                    "pass": "evidence-repair",
+                    "analysis": analysis,
+                    "llm": used_repair[-1],
+                }
+            )
+            if partial_path:
+                _write_partial(partial_path, "evidence-repair", analysis, used_repair[-1])
+        except LLMError as error:
+            progress(f"  evidence repair failed; keeping the original analysis ({error})")
 
     usage = {
         "prompt_tokens": sum(int(r.get("usage", {}).get("prompt_tokens") or 0) for r in usage_rows),
@@ -447,6 +651,9 @@ def analyze_facts(
             "source": facts["meta"].get("file"),
             "session_id": facts["meta"].get("session_id"),
             "model": model,
+            "session_model": _session_model(facts),
+            "session_model_detail": facts["meta"].get("model"),
+            "self_analysis": self_analysis,
             "analysis_version": ANALYSIS_VERSION,
             "skill_path": str(skill_path) if skill_path else None,
             "degraded_source": facts["meta"].get("degraded", False),
@@ -461,6 +668,37 @@ def analyze_facts(
 # Report rendering and recall validation
 # ---------------------------------------------------------------------------
 
+def _finding_lines(finding: dict[str, Any], *, badge: bool = True) -> list[str]:
+    status = finding.get("verification")
+    suffix = ""
+    if badge and status and status != "legacy":
+        suffix = f" `[{status}]`"
+    lines = [
+        f"### {finding['id']} — {finding['category']} ({finding['severity']}, "
+        f"confidence {float(finding.get('confidence') or 0):.2f}){suffix}"
+    ]
+    if finding.get("turns"):
+        lines.append("Turns: " + ", ".join(f"`{t}`" for t in finding["turns"]))
+    lines.append("")
+    lines.append(f"- **Observation:** {finding.get('observation') or '—'}")
+    lines.append(f"- **Inference:** {finding.get('inference') or '—'}")
+    evidence = finding.get("evidence") or []
+    if evidence:
+        lines.append("- **Evidence:**")
+        for item in evidence:
+            parts = [f"`{item.get('turn') or '?'}`"]
+            if item.get("source"):
+                parts.append(f"source={item['source']}")
+            if item.get("status"):
+                parts.append(f"status={item['status']}")
+            quote = str(item.get("quote") or "")
+            lines.append(
+                "  - " + ", ".join(parts) + (f": \"{quote}\"" if quote else "")
+            )
+    lines.append("")
+    return lines
+
+
 def render_report(result: dict[str, Any], facts: dict[str, Any] | None = None) -> str:
     analysis = result["analysis"]
     meta = result.get("meta") or {}
@@ -468,8 +706,24 @@ def render_report(result: dict[str, Any], facts: dict[str, Any] | None = None) -
     lines.append(f"- Session: `{meta.get('session_id') or '?'}`")
     lines.append(f"- Source: `{meta.get('source') or '?'}`")
     lines.append(f"- Analyst: `{meta.get('model') or '?'}`")
+    if meta.get("self_analysis"):
+        lines.append(
+            "> **Self-analysis:** analysis model equals session model; "
+            "correlated blind spots likely."
+        )
     if meta.get("degraded_source"):
         lines.append("- **Source degraded:** the export is truncated; confidence is capped.")
+    if facts is not None and facts.get("outcome"):
+        outcome = facts["outcome"]
+        lines.append(
+            f"- Outcome check: **{outcome.get('status') or '?'}**"
+            + (
+                f" (exit {outcome.get('exit_code')})"
+                if outcome.get("exit_code") is not None
+                else ""
+            )
+            + (f" — `{outcome.get('artifact')}`" if outcome.get("artifact") else "")
+        )
     lines.append("")
     lines.append("## Verdict")
     lines.append("")
@@ -477,26 +731,65 @@ def render_report(result: dict[str, Any], facts: dict[str, Any] | None = None) -
     lines.append("")
     lines.append(f"Confidence: {analysis.get('confidence', 0):.2f}")
     lines.append("")
+
+    verification = analysis.get("verification") or {}
+    show_verification = has_verification(analysis)
     lines.append("## Findings")
     lines.append("")
-    if not analysis.get("findings"):
+    if show_verification:
+        total = int(verification.get("total") or 0)
+        verified = int(verification.get("verified") or 0)
+        lines.append(f"{verified} of {total} findings verified.")
+        dropped = verification.get("dropped_turn_ids") or []
+        if dropped:
+            lines.append(
+                "Dropped unknown turn IDs: "
+                + ", ".join(f"`{turn}`" for turn in dropped)
+            )
+        lines.append("")
+        main_findings = [
+            finding
+            for finding in analysis.get("findings") or []
+            if finding.get("verification") != "unverified"
+        ]
+    else:
+        main_findings = list(analysis.get("findings") or [])
+
+    if not main_findings:
         lines.append("(none)")
-    for finding in analysis.get("findings") or []:
+    for finding in main_findings:
+        lines.extend(_finding_lines(finding))
+
+    unverified = [
+        finding
+        for finding in analysis.get("findings") or []
+        if finding.get("verification") == "unverified"
+    ]
+    if show_verification and unverified:
+        lines.append("## Unverified findings")
+        lines.append("")
         lines.append(
-            f"### {finding['id']} — {finding['category']} ({finding['severity']}, "
-            f"confidence {finding['confidence']:.2f})"
+            "These findings cite a missing turn or a quote that is absent from "
+            "a complete turn. Confidence is capped at 0.30."
         )
-        if finding.get("turns"):
-            lines.append("Turns: " + ", ".join(f"`{t}`" for t in finding["turns"]))
         lines.append("")
-        lines.append(f"- **Observation:** {finding.get('observation') or '—'}")
-        lines.append(f"- **Inference:** {finding.get('inference') or '—'}")
-        lines.append("")
+        for finding in unverified:
+            lines.extend(_finding_lines(finding, badge=False))
+
     lines.append("## Proposed skill changes")
     lines.append("")
-    if not analysis.get("skill_changes"):
+    changes = list(analysis.get("skill_changes") or [])
+    if show_verification:
+        main_changes = [
+            change
+            for change in changes
+            if change.get("verification") != "unverified"
+        ]
+    else:
+        main_changes = changes
+    if not main_changes:
         lines.append("(none)")
-    for change in analysis.get("skill_changes") or []:
+    for change in main_changes:
         lines.append(f"### `{change['file']}`")
         lines.append("")
         lines.append(f"- **Change:** {change.get('change') or '—'}")
@@ -504,6 +797,19 @@ def render_report(result: dict[str, Any], facts: dict[str, Any] | None = None) -
         if change.get("evidence_turns"):
             lines.append("- **Evidence:** " + ", ".join(f"`{t}`" for t in change["evidence_turns"]))
         lines.append("")
+    if show_verification:
+        unverified_changes = [
+            change for change in changes if change.get("verification") == "unverified"
+        ]
+        if unverified_changes:
+            lines.append("### Unverified skill changes")
+            lines.append("")
+            for change in unverified_changes:
+                lines.append(
+                    f"- `{change['file']}`: {change.get('change') or '—'} "
+                    "(no verifiable evidence turn)"
+                )
+            lines.append("")
     if analysis.get("open_questions"):
         lines.append("## Open questions")
         lines.append("")
@@ -523,7 +829,53 @@ def render_report(result: dict[str, Any], facts: dict[str, Any] | None = None) -
     return "\n".join(lines).rstrip() + "\n"
 
 
-def validate_report(report: dict[str, Any], expected: dict[str, Any]) -> dict[str, Any]:
+def _keyword_condition(text: str, keywords: list[str], any_keywords: list[str]) -> bool:
+    text = text.lower()
+    if keywords and not all(keyword in text for keyword in keywords):
+        return False
+    if any_keywords and not any(keyword in text for keyword in any_keywords):
+        return False
+    return True
+
+
+def _finding_text(finding: dict[str, Any]) -> str:
+    return "\n".join(
+        [
+            str(finding.get("observation") or ""),
+            str(finding.get("inference") or ""),
+            str(finding.get("category") or ""),
+        ]
+    )
+
+
+def _finding_turns(finding: dict[str, Any]) -> set[str]:
+    turns = {str(turn) for turn in finding.get("turns") or [] if str(turn).strip()}
+    for item in finding.get("evidence") or []:
+        if isinstance(item, dict) and str(item.get("turn") or "").strip():
+            turns.add(str(item["turn"]))
+    return turns
+
+
+def _change_text(change: dict[str, Any]) -> str:
+    return "\n".join(
+        [str(change.get("change") or ""), str(change.get("rationale") or "")]
+    )
+
+
+def _change_turns(change: dict[str, Any]) -> set[str]:
+    return {
+        str(turn)
+        for turn in change.get("evidence_turns") or []
+        if str(turn).strip()
+    }
+
+
+def validate_report(
+    report: dict[str, Any],
+    expected: dict[str, Any],
+    *,
+    match_mode: str = "finding",
+) -> dict[str, Any]:
     """Cheap recall test: does the report surface each known fault?
 
     Expected format::
@@ -532,40 +884,94 @@ def validate_report(report: dict[str, Any], expected: dict[str, Any]) -> dict[st
           {"id": "load-fallback", "description": "...",
            "keywords": ["skill", "fallback"], "turns": ["msg_..."]}
         ]}
-    """
-    analysis = report.get("analysis") or report
-    haystack_parts = [analysis.get("verdict") or ""]
-    for finding in analysis.get("findings") or []:
-        haystack_parts.extend(
-            [
-                finding.get("observation") or "",
-                finding.get("inference") or "",
-                finding.get("category") or "",
-                " ".join(finding.get("turns") or []),
-            ]
-        )
-    for change in analysis.get("skill_changes") or []:
-        haystack_parts.extend([change.get("change") or "", change.get("rationale") or ""])
-    haystack = "\n".join(haystack_parts).lower()
 
-    findings = analysis.get("findings") or []
+    ``match_mode="finding"`` (the v1.1.0 default) requires one finding or skill
+    change to contain the keyword condition *and* cite an expected turn.
+    ``match_mode="legacy"`` reproduces v1.0.0, where the keyword could appear
+    anywhere and any finding could supply the turn.
+    """
+    if match_mode not in ("finding", "legacy"):
+        raise ValueError("match_mode must be 'finding' or 'legacy'")
+    analysis = report.get("analysis") or report
+    findings = [f for f in analysis.get("findings") or [] if isinstance(f, dict)]
+    changes = [c for c in analysis.get("skill_changes") or [] if isinstance(c, dict)]
+
+    entities: list[dict[str, Any]] = []
+    for finding in findings:
+        entities.append(
+            {
+                "kind": "finding",
+                "id": str(finding.get("id") or "?"),
+                "text": _finding_text(finding),
+                "turns": _finding_turns(finding),
+            }
+        )
+    for change in changes:
+        entities.append(
+            {
+                "kind": "skill_change",
+                "id": "change:" + str(change.get("file") or "?"),
+                "text": _change_text(change),
+                "turns": _change_turns(change),
+            }
+        )
+
+    legacy_parts = [str(analysis.get("verdict") or "")]
+    legacy_parts.extend(entity["text"] for entity in entities)
+    legacy_parts.extend(
+        " ".join(sorted(entity["turns"])) for entity in entities
+    )
+    haystack = "\n".join(legacy_parts)
+
     matches = []
     found = 0
+    matched_finding_ids: set[str] = set()
     for fault in expected.get("faults") or []:
         keywords = [str(k).lower() for k in fault.get("keywords") or []]
         any_keywords = [str(k).lower() for k in fault.get("any_keywords") or []]
-        keyword_hit = True
-        if keywords:
-            keyword_hit = all(k in haystack for k in keywords)
-        if any_keywords:
-            keyword_hit = keyword_hit and any(k in haystack for k in any_keywords)
-        turn_hit = True
-        if fault.get("turns"):
-            wanted = {str(t) for t in fault["turns"]}
-            turn_hit = any(wanted & set(str(t) for t in (f.get("turns") or [])) for f in findings)
-        hit = keyword_hit and turn_hit
+        wanted = {str(turn) for turn in fault.get("turns") or []}
+
+        if match_mode == "legacy":
+            keyword_hit = _keyword_condition(haystack, keywords, any_keywords)
+            turn_hit = True
+            if wanted:
+                turn_hit = any(wanted & _finding_turns(finding) for finding in findings)
+            hit = keyword_hit and turn_hit
+            # In legacy mode the keyword may live anywhere (including the
+            # verdict), so attribute the hit to every finding that supplied a
+            # matching turn.  This keeps the old score and still reports which
+            # entity carried the citation.
+            matched_by = (
+                [
+                    str(finding.get("id") or "?")
+                    for finding in findings
+                    if not wanted or wanted & _finding_turns(finding)
+                ]
+                if hit
+                else []
+            )
+        else:
+            matched_by = []
+            for entity in entities:
+                if not _keyword_condition(entity["text"], keywords, any_keywords):
+                    continue
+                if wanted and not (wanted & entity["turns"]):
+                    continue
+                matched_by.append(entity["id"])
+            hit = bool(matched_by)
+            keyword_hit = any(
+                _keyword_condition(entity["text"], keywords, any_keywords)
+                for entity in entities
+            )
+            turn_hit = True if not wanted else any(
+                wanted & entity["turns"] for entity in entities
+            )
+
         if hit:
             found += 1
+            matched_finding_ids.update(
+                entity_id for entity_id in matched_by if not entity_id.startswith("change:")
+            )
         matches.append(
             {
                 "id": fault.get("id"),
@@ -575,12 +981,19 @@ def validate_report(report: dict[str, Any], expected: dict[str, Any]) -> dict[st
                 "keyword_hit": keyword_hit,
                 "turn_hit": turn_hit,
                 "hit": hit,
+                "matched_by": matched_by,
             }
         )
+
     total = len(matches)
+    precision_proxy = (
+        (len(matched_finding_ids) / len(findings)) if findings else None
+    )
     return {
         "expected": total,
         "found": found,
         "recall": (found / total) if total else None,
+        "precision_proxy": precision_proxy,
+        "match_mode": match_mode,
         "matches": matches,
     }

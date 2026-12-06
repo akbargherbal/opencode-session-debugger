@@ -1,6 +1,6 @@
 ---
 name: Session Debugger
-description: Debug an AI agent skill by reconstructing a session trace, summarizing turns with a cheap model, and producing evidence-backed findings and skill edits.
+description: Debug an AI agent skill by reconstructing a session trace, summarizing turns with a cheap model, verifying evidence quotes, surfacing hotspots and validator loops, and producing evidence-backed findings and skill edits.
 ---
 
 # Session Debugger
@@ -57,8 +57,15 @@ files that the trace references). Pay attention to:
 
 - `mismatch=clear` rows: the agent expected one thing and observed another.
 - `verification=assumed` rows: claims made without a checking tool call.
-- tool errors and non-zero exits.
+- tool errors and non-zero exits, plus `status_unverified` when every tool
+  payload in a turn was truncated.
 - repeated reads or repeated commands.
+- the **Hotspots** section: long reasoning, repeated calls, tool errors and
+  stuck validators, with labelled mid-reasoning windows.
+- the **Validator loop** grid: rules that are `fixed`, `stuck`, `oscillating`,
+  `regressed` or `never_passed`, and any exit-0 semantic failure.
+- the outcome-check header when one was run: `ok`, `failed`, `timeout` or
+  `artifact_missing`, and any `claim_vs_outcome` flag.
 - context growth and turns with high reasoning but little output.
 - the final turn versus the last successful verification.
 
@@ -86,10 +93,12 @@ Write `out/<name>.report.md` with:
 What happened, whether the skill worked, and the main reason.
 
 ## Findings
-### F1 — <category> (<severity>, confidence <0-1>)
+### F1 — <category> (<severity>, confidence <0-1>) [verified|partial|unverifiable_truncated]
 Turns: `msg_...`
 - Observation: what the trace shows, with concrete evidence.
 - Inference: why it matters and the likely cause.
+- Evidence: `msg_...` source=<reasoning|text|tool_input|tool_output>
+  "<verbatim quote <=200 chars>" (verification: <status>)
 
 ## Proposed skill changes
 ### `SKILL.md` (or a specific supporting file)
@@ -103,7 +112,12 @@ Anything that needs a raw turn, a full export, or a user decision.
 
 Rules:
 
-- Every finding cites turn IDs.
+- Every finding cites turn IDs and at least one verbatim evidence quote from a
+  visible turn. Do not paraphrase a quote or invent a turn ID.
+- Mark each finding `verified`, `partial`, `unverifiable_truncated` or
+  `unverified`. Quotes outside a truncated prefix are unverifiable, not wrong;
+  quotes missing from a complete turn are unverified and belong in a separate
+  **Unverified findings** section with confidence capped at 0.30.
 - Separate observation from inference.
 - Weigh tool results above the agent's stated reasoning.
 - Do not blame the skill for a choice the evidence does not support; consider
@@ -126,15 +140,30 @@ python scripts/session_debug.py analyze \
 turns. `--effort low|high|max` maps to the provider's reasoning effort; leave
 it unset for the provider default. On the synthetic fixture, `--effort low`
 was cheaper but asked for no drill-down and missed one known fault, so treat
-it as a smoke test rather than a substitute for the default run. Then:
+it as a smoke test rather than a substitute for the default run. Analysis JSON
+v2 adds evidence items and verification statuses; the script makes one repair
+retry when evidence fails, unless `--no-repair` is passed.
+
+To judge the product as well as the process, add an optional artifact check:
+
+```sh
+python scripts/session_debug.py analyze out/<name>.facts.json \
+  out/<name>.summaries.json --skill-md <skill-dir> \
+  --artifact out/final.abc \
+  --check "python <skill-dir>/scripts/validate.py --score {artifact}"
+```
+
+Then score recall:
 
 ```sh
 python scripts/session_debug.py validate \
   out/<name>.analysis.json <expected-faults.json>
 ```
 
-The validator reports recall, not precision. Use it to check that the pipeline
-surfaces faults you already know about.
+`validate` is strict by default: one finding must contain the keyword
+condition *and* cite an expected turn. `--match-mode legacy` reproduces the
+v1.0.0 score. The result reports recall and an informational `precision_proxy`;
+it is not a precision gate.
 
 ## Cost model
 
@@ -157,9 +186,12 @@ surfaces faults you already know about.
 - Deterministic facts are authoritative. A summary never decides whether a tool
   failed.
 - Summaries describe; they do not diagnose. Causal claims belong in your report.
-- Never invent a tool output, file content, error, or observation.
+- Never invent a tool output, file content, error, quote, turn ID, or
+  observation.
 - Do not treat the agent's reasoning as faithful. It is a hint; tool results
   are stronger evidence.
+- When an outcome check ran, its exit status and artifact fingerprint are
+  authoritative over the agent's claim that the deliverable works.
 - Do not send whole 60 KB tool outputs to the summarizer. The script clips head,
   tail, and error-looking lines.
 - Cap drill-downs. A single-shot analysis plus five raw turns is the intended
@@ -171,7 +203,12 @@ surfaces faults you already know about.
   `prepare`, `drill`, `analyze`, `report`, `compare`, `validate`, `demo`).
 - `scripts/sd/core.py` — input adapters, deterministic facts, aggregates,
   rendering.
-- `scripts/sd/summarize.py` — cheap fan-out and cache.
-- `scripts/sd/analyze.py` — optional high-end pass, report rendering, recall
-  validation.
+- `scripts/sd/summarize.py` — cheap fan-out, hotspot windows and cache.
+- `scripts/sd/analyze.py` — optional high-end pass, evidence repair, report
+  rendering, recall validation.
+- `scripts/sd/evidence.py` — visible-text index and quote verification.
+- `scripts/sd/hotspots.py` — deterministic hotspot ranking and window
+  extraction.
+- `scripts/sd/validators.py` — validator-run parsing and loop classification.
+- `scripts/sd/outcome.py` — final-artifact check, presets and config.
 - `scripts/sd/llm.py` — minimal direct DeepSeek client.
